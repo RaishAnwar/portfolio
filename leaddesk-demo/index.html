@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeadDesk — Try the Demo (Concept) · Raish Anwar</title>
+<meta name="description" content="Try LeadDesk: a concept lead-capture assistant for a fictional dental clinic. Answers only from clinic documents, refuses to guess, captures and tracks leads.">
+<style>
+:root{--ink:#121417;--paper:#F6F2EA;--forest:#123B2F;--signal:#D8E64A;--teal:#1F7A5C}
+*{box-sizing:border-box}body{margin:0;overflow-x:hidden;font-family:Georgia,serif;background:var(--paper);color:var(--ink)}
+.mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+header{background:var(--ink);color:var(--paper);padding:28px 20px}
+header h1{margin:6px 0;font-size:clamp(28px,5vw,44px)}
+.bar{width:64px;height:6px;background:var(--signal)}
+.wrap{max-width:1100px;margin:auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}}
+.card{overflow-x:auto;background:#fff;border:2px solid var(--ink);padding:18px;box-shadow:6px 6px 0 var(--ink)}
+#chat{height:340px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px}
+.msg{max-width:88%;padding:10px 12px;border:1.5px solid var(--ink);line-height:1.45}
+.bot{background:var(--paper);align-self:flex-start}.user{background:var(--forest);color:#fff;align-self:flex-end}
+.src{font-family:ui-monospace,monospace;font-size:11px;opacity:.75;display:block;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:inherit;cursor:pointer;border:2px solid var(--ink);background:var(--signal);padding:8px 12px;font-weight:bold}
+.chips button{background:#fff;font-weight:normal;font-size:14px}
+input,select{font:inherit;padding:9px;border:1.5px solid var(--ink);width:100%}
+.row{display:flex;gap:8px}.row input{flex:1}
+form{display:grid;gap:8px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #ccc;padding:7px;text-align:left;vertical-align:top}
+.pill{background:var(--signal);padding:2px 8px;border:1px solid var(--ink);font-size:12px;white-space:nowrap}
+.pill.Booked{background:var(--teal);color:#fff}.dup{color:#a33;font-weight:bold}
+.note{background:#fff8d6;border:1.5px dashed var(--ink);padding:12px;margin:20px auto 0;max-width:1060px;line-height:1.5}
+footer{max-width:1100px;margin:auto;padding:10px 20px 36px}
+a{color:var(--forest);font-weight:bold}
+</style></head><body>
+<header><div class="bar"></div><p class="mono">Concept demo · Fictional clinic · Data stays in your browser</p>
+<h1>LeadDesk — try it yourself</h1>
+<p>Brightpath Dental, Austin (fictional). Ask a price question, then ask something it must refuse. Watch the lead and handoff appear on the owner panel.</p></header>
+<div class="note"><strong>Honest scope:</strong> LeadDesk captures and tracks enquiries for the front desk to confirm by phone. It does <strong>not</strong> check a live calendar or reserve an appointment slot — “Booked” is a status staff set after confirming. Answers come only from the clinic documents below; nothing is invented.</div>
+<main class="wrap">
+<section class="card" aria-label="Chat demo"><p class="mono">Customer chat</p><div id="chat"></div>
+<div class="chips" id="chips"></div>
+<div class="row"><input id="q" placeholder="Ask about prices, hours, insurance…" aria-label="Your question"><button id="send">Send</button></div>
+<form id="leadForm"><p class="mono" style="margin:4px 0">Leave your details</p>
+<input id="name" placeholder="Your name" required><input id="phone" placeholder="Phone, e.g. (512) 555-0147" required>
+<input id="need" placeholder="What do you need? e.g. Cleaning"><button type="submit">Send to front desk</button>
+<p id="leadMsg" role="status"></p></form></section>
+<section class="card" aria-label="Owner panel"><p class="mono">Owner panel (live, in-browser)</p>
+<p id="stats"></p><h3>Leads</h3><div id="leads"><p>No leads yet — send the form, then send it again with the same number in a different format to see duplicate detection.</p></div>
+<h3>Human handoff queue</h3><div id="handoffs"><p>Empty. Ask about implants to see a refusal land here.</p></div>
+<h3>Clinic documents it can answer from</h3><ul id="docs"></ul></section>
+</main>
+<footer><p>Built by Raish Anwar · <a href="../">Portfolio</a> · <a href="https://contra.com/raishanwar">Hire me on Contra</a> · Concept demo with fictional data; no real clinic, patients or bookings.</p></footer>
+<script>
+const FAQS=[
+{id:"hours",k:["timing","open","hours","close","saturday","sunday"],a:"We're open Monday to Friday, 8:00 AM to 6:00 PM, and Saturdays 9:00 AM to 2:00 PM. We're closed on Sundays."},
+{id:"cleaning",k:["cleaning","clean","polish","hygiene"],a:"A professional cleaning and polish is $129 and takes about 45 minutes."},
+{id:"exam",k:["exam","x-ray","xray","new patient","checkup","consultation"],a:"Our new-patient exam with X-rays is $89, including a treatment plan with exact prices before any work starts."},
+{id:"invisalign",k:["invisalign","aligner","braces","straighten"],a:"Invisalign clear aligners start at $3,900, with monthly payment plans. Exact price is confirmed after an in-person assessment."},
+{id:"root-canal",k:["root canal","tooth pain","toothache","pain"],a:"Root canal treatment starts at $950 per tooth; a crown, if needed, is priced separately."},
+{id:"whitening",k:["whitening","whiten","stain"],a:"Professional teeth whitening is $349 per session and takes about an hour."},
+{id:"kids",k:["kids","kid","child","children","pediatric"],a:"Yes — kids' dentistry for ages 3 and up: checkups, fluoride treatments and fillings."},
+{id:"insurance",k:["insurance","delta dental","coverage","ppo"],a:"We accept most PPO dental insurance plans, including Delta Dental. We'll verify your benefits before treatment and tell you your exact out-of-pocket cost up front."},
+{id:"location",k:["address","location","located","where","parking"],a:"1200 Brightpath Lane, Austin, TX 78704 (fictional demo address). Free parking outside."}];
+const INTENT=["book","booking","appointment","schedule","reserve","call me","callback"];
+let leads=[],handoffs=[];
+const chat=document.getElementById('chat');
+function add(text,who,src){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;
+ if(src){const s=document.createElement('span');s.className='src';s.textContent=src;d.appendChild(s);}
+ chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+function ask(raw){const text=(raw||'').trim();if(!text)return;add(text,'user');
+ const t=text.toLowerCase(),intent=INTENT.some(k=>t.includes(k));
+ let best=null,score=0;for(const f of FAQS){const s=f.k.filter(k=>t.includes(k)).length;if(s>score){best=f;score=s;}}
+ if(best&&score>=1){let r=best.a;if(intent)r+=" I can pass that to our front desk to confirm a time — leave your name and phone number below.";
+  add(r,'bot','Source: clinic document · '+best.id);}
+ else if(intent){add("Happy to help. Leave your name and phone number below and our front desk will call to confirm a time that works for you.",'bot','Booking request → lead capture (no slot reserved in this demo)');}
+ else{handoffs.unshift({q:text,status:'Open'});render();
+  add("I don't have that information, so I won't guess. I've noted your question for our team — leave your name and phone number below and we'll call you back with the answer.",'bot','Not in clinic documents → human handoff queue');}}
+const chips=["How much is a cleaning?","Are you open on Saturdays?","Do you take Delta Dental?","I want to book a cleaning appointment","Do you do implants? What would one cost?"];
+chips.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>ask(c);document.getElementById('chips').appendChild(b);});
+document.getElementById('send').onclick=()=>{const q=document.getElementById('q');ask(q.value);q.value='';};
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('send').click();});
+function norm(p){let d=p.replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);return d;}
+document.getElementById('leadForm').onsubmit=e=>{e.preventDefault();
+ const name=document.getElementById('name').value.trim(),phone=norm(document.getElementById('phone').value),
+ need=document.getElementById('need').value.trim(),msg=document.getElementById('leadMsg');
+ if(phone.length!==10){msg.textContent='Please enter a valid 10-digit US phone number, e.g. (512) 555-0147.';return;}
+ const ex=leads.find(l=>l.phone===phone);
+ if(ex){ex.name=name;ex.need=need||ex.need;ex.dup=true;msg.innerHTML='Duplicate detected — same number already on file, existing lead updated instead of creating a second one.';}
+ else{leads.unshift({name,phone,need,status:'New',dup:false});msg.textContent='Thank you — your enquiry is with our front desk (status: New). They will call to confirm a time.';}
+ render();};
+function render(){
+ document.getElementById('stats').textContent=leads.length+' lead(s) · '+handoffs.filter(h=>h.status==='Open').length+' open handoff(s)';
+ document.getElementById('leads').innerHTML=leads.length?'<table><tr><th>Name</th><th>Phone</th><th>Need</th><th>Status</th></tr>'+
+  leads.map((l,i)=>'<tr><td>'+l.name+(l.dup?' <span class="dup">(duplicate merged)</span>':'')+'</td><td>'+l.phone+'</td><td>'+(l.need||'—')+
+  '</td><td><select onchange="leads['+i+'].status=this.value;render()">'+
+  ['New','Contacted','Booked','Lost'].map(s=>'<option '+(s===l.status?'selected':'')+'>'+s+'</option>').join('')+'</select></td></tr>').join('')+'</table>'
+  :'<p>No leads yet.</p>';
+ document.getElementById('handoffs').innerHTML=handoffs.length?'<table><tr><th>Question</th><th>Status</th></tr>'+
+  handoffs.map(h=>'<tr><td>'+h.q+'</td><td><span class="pill">'+h.status+'</span></td></tr>').join('')+'</table>':'<p>Empty.</p>';}
+document.getElementById('docs').innerHTML=FAQS.map(f=>'<li>'+f.id+': '+f.a+'</li>').join('');
+add("Hello! I'm the Brightpath Dental assistant. Ask me about prices, hours or insurance — or request an appointment.",'bot','Concept demo · fictional clinic');
+render();
+// Scripted walkthrough for screenshots: ?demo=1
+if(new URLSearchParams(location.search).get('demo')){
+ ask('How much is a cleaning?');ask('Do you do implants? What would one cost?');
+ document.getElementById('name').value='Sarah Mitchell';document.getElementById('phone').value='(512) 555-0147';
+ document.getElementById('need').value='Cleaning';document.getElementById('leadForm').requestSubmit();
+ document.getElementById('phone').value='+1 512-555-0147';document.getElementById('leadForm').requestSubmit();}
+</script></body></html>
