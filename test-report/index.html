@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Test Report — Raish Anwar</title>
+<style>body{font-family:system-ui,sans-serif;background:#F6F2EA;color:#121417;max-width:860px;margin:0 auto;padding:32px 20px;line-height:1.55}h1{font-size:30px}h2{margin-top:34px}table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #ddd;padding:8px 10px;text-align:left;font-size:15px}.pass{color:#1F7A5C;font-weight:700}.note{background:#fff;border-left:4px solid #123B2F;padding:12px 16px}</style></head>
+<body>
+<p><a href="../">← Portfolio</a></p>
+<h1>Demo test report</h1>
+<p>Version tested: demo source as of <b>15 December 2026</b>. Command per project: <code>python3 -m unittest discover -s tests</code>. Result: <b>73 tests run, 73 passed, 0 failed.</b></p>
+<p class="note">All six are <b>concept demos</b> with fictional businesses and synthetic data. No real client data. Simulated integrations are listed per project — a passing test proves the demo logic, not a live third-party integration.</p>
+
+<h2>LeadDesk — dental enquiry &amp; lead capture (Demo) · 10/10 <span class="pass">PASS</span></h2>
+<p>Scenarios: FAQ answered from knowledge file only; hours/insurance FAQs; unknown question → handoff + lead capture; booking intent asks for lead details; duplicate detection by phone; US phone formats normalised; invalid phone rejected; status pipeline + dashboard counts; CSV export; seed idempotent.</p>
+<p>Simulated: fictional clinic (Brightpath Dental). No live calendar — staff confirm appointments. The public browser demo is an HTML/CSS/JS replica; the tested system is Python + SQLite.</p>
+
+<h2>InvoiceDesk — invoice extraction &amp; review queue (Demo) · 15/15 <span class="pass">PASS</span></h2>
+<p>Scenarios: clean US invoice fields; EU VAT invoice; European number format; reconciliation failure flagged; VAT maths flagged; line-sum mismatch flagged; low confidence → review; missing tax ID/total flagged; PDF extraction US + EU; duplicate detected, lookalike not; all 20 synthetic invoices match manifest (11 clean, 9 faults caught); review correction + approve; CSV export; review-queue alerts with reasons; unreadable file never dropped.</p>
+<p>Simulated: all 20 invoices synthetic (USD/EUR/GBP).</p>
+
+<h2>NorthStar — weekly reporting dashboard (Demo) · 9/9 <span class="pass">PASS</span></h2>
+<p>Scenarios: messy formats cleaned; foreign currency/junk rejected; every planted error type caught; hand-checked fixture; all 15 planted errors caught; anomalies catch planted events; summary figures correct; weekly series shape; export shape.</p>
+<p>Simulated: synthetic 90-day data for a fictional home-services company.</p>
+
+<h2>Solace — booking &amp; reminders (Demo) · 11/11 <span class="pass">PASS</span></h2>
+<p>Scenarios: double-booking blocked at database level; timezone conversion; DST spring-forward gap rejected; DST fall-back ambiguity detected; reminder timing/dispatch; cancel frees slot + waitlist promotion; reschedule frees old slot; reschedule into taken slot rejected unchanged; past booking rejected; slots exclude taken + Sundays; no-show rate + seed.</p>
+<p>Simulated: calendar and SMS reminders are simulated; fictional med-spa group.</p>
+
+<h2>Lumen Skin Co. — e-commerce support (Demo) · 12/12 <span class="pass">PASS</span></h2>
+<p>Scenarios: product answer from catalogue; out-of-stock not invented; shipping/returns from policy; discount bait refused, no fake code; medical claim escalated; unknown question escalated with alert; order tracking valid; wrong-email tracking blocked; enquiry saved/categorised/prioritised; enquiry validation; seed idempotent.</p>
+<p>Simulated: synthetic catalogue and orders; no live Shopify/WooCommerce sync.</p>
+
+<h2>InboxDesk — email management (Demo) · 16/16 <span class="pass">PASS</span></h2>
+<p>Scenarios: category accuracy 32/32; priority accuracy 32/32; every classification has reasons; urgent faults detected; spam gets no draft; urgent draft uses real phone from email; invoice draft uses real reference + amount; drafts invent no prices; overdue high-priority flagged; replied/spam never flagged; fresh urgent within SLA not flagged; send refused without approval; send refused when rejected; approved send lands in simulated outbox; sent draft immutable; search + filter.</p>
+<p>Simulated: synthetic inbox (32 fictional emails); sending is simulated; no real mailbox touched. Accuracy is on the labelled demo set the rules were tuned against.</p>
+
+<p style="margin-top:36px">Questions about any result: message me on <a href="https://contra.com/raishanwar">Contra</a>. Try LeadDesk yourself: <a href="../leaddesk-demo/">live demo</a>.</p>
+</body></html>
