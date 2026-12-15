@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvoiceDesk — Invoice Extraction & Review Queue — Concept Demo by Raish Anwar</title>
+<meta name="description" content="Concept demo: 20 sample invoices, 11 auto-approved, 9 planted faults caught with reasons. 15/15 tests pass.">
+<style>
+:root{--ink:#121417;--paper:#F6F2EA;--forest:#123B2F;--signal:#D8E64A;--teal:#1F7A5C;--clay:#C96F4A;--ochre:#D9A441;--slate:#5A6470;--hair:#D6D0C4;--white:#fff}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:400 17px/1.65 "Noto Sans","Inter",system-ui,sans-serif}
+.mono{font-family:"Liberation Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+.wrap{max-width:1020px;margin:0 auto;padding:0 24px}
+header{background:var(--paper);border-bottom:1px solid var(--hair)}nav{display:flex;gap:24px;align-items:center;padding:16px 0}
+.logo{font-weight:800;font-size:19px;text-decoration:none;color:var(--ink)}.logo span{background:var(--signal);padding:0 6px}
+nav a.back{margin-left:auto;color:var(--slate);text-decoration:none;font-size:15px}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:12px 22px;font-weight:700;font-size:15px;border:2px solid var(--ink)}
+.btn.signal{background:var(--signal);color:var(--ink)}.btn.ghost{background:transparent;color:var(--ink)}
+.hero{background:var(--ink);color:var(--paper);padding:56px 0}
+.eyebrow{color:var(--signal);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid #33383f;padding-bottom:14px;margin-bottom:28px}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.06;letter-spacing:-.025em;max-width:20ch}
+.hero p{margin-top:22px;font-size:19px;color:#c9ced4;max-width:62ch}
+.demo-note{margin-top:26px;border:2px solid var(--signal);padding:14px 18px;color:var(--paper);font-size:15.5px;max-width:72ch}
+section{padding:64px 0}h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:-.02em;margin-bottom:20px}
+.sec-head{border-bottom:1px solid var(--hair);padding-bottom:12px;margin-bottom:32px;display:flex;justify-content:space-between;align-items:baseline}
+.sec-head .mono{color:var(--slate)}
+p.body{color:#2b2f35;max-width:72ch;margin-bottom:16px}
+figure{border:3px solid var(--ink);box-shadow:14px 14px 0 var(--ink);background:var(--white);margin:8px 0 18px}
+figure img{width:100%;display:block}figcaption{padding:12px 16px;color:var(--slate);font-size:14.5px;border-top:1px solid var(--hair)}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+ul.check{list-style:none;padding:0;max-width:760px}
+ul.check li{padding:10px 0 10px 26px;position:relative;border-bottom:1px dashed var(--hair)}
+ul.check li::before{content:"—";position:absolute;left:0;color:var(--teal);font-weight:700}
+.facts{display:flex;flex-wrap:wrap;border-top:2px solid var(--ink);margin-top:36px}
+.fact{flex:1 1 200px;padding:18px 24px 0 0}.fact b{display:block;font-size:26px}.fact span{color:var(--slate);font-size:14px}
+.refusal{background:var(--forest);color:var(--paper);padding:56px 0}.refusal h2{color:var(--paper)}
+.refusal p{color:#c4d6cd;max-width:72ch;margin-bottom:14px}.refusal strong{color:var(--signal)}
+.cta{background:var(--ink);color:var(--paper);padding:72px 0}.cta p{color:#c9ced4;margin:18px 0 30px;max-width:58ch;font-size:18px}
+.cta .row{display:flex;gap:14px;flex-wrap:wrap}
+footer{background:var(--ink);color:#9aa3ad;border-top:1px solid #33383f;padding:24px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}footer a{color:var(--paper)}
+@media(max-width:760px){.shots{grid-template-columns:1fr}section{padding:48px 0}}
+</style></head><body>
+<header><div class="wrap"><nav><a class="logo" href="../">Raish <span>Anwar</span></a><a class="back" href="../#work">← All work</a><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Hire me on Contra</a></nav></div></header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="eyebrow mono"><span>Document automation · InvoiceDesk</span><span>Concept demo</span></div>
+<h1>Invoices that check themselves before they reach your books.</h1><p>InvoiceDesk extracts supplier invoices, reconciles every total against its line items and tax rate, and sends anything doubtful to a human review queue with the exact reason — never a silent guess.</p>
+<div class="demo-note"><strong>Honest label:</strong> self-initiated concept build. All 20 invoices, vendors and figures are fictional sample data. Sample files only; no accounting system is connected and no client results are claimed.</div>
+<div class="facts"><div class="fact"><b>11 / 20</b><span>clean invoices auto-approved</span></div><div class="fact"><b>9 / 9</b><span>planted faults caught with reasons</span></div><div class="fact"><b>15/15</b><span>scripted tests passing</span></div><div class="fact"><b>USD · EUR · GBP</b><span>VAT and sales-tax invoices</span></div></div>
+</div></div>
+<section><div class="wrap">
+<div class="sec-head"><h2>What it does</h2><span class="mono">The system</span></div>
+<p class='body'>A distributor or agency processing 50–500 supplier invoices a month usually has one person retyping totals into a spreadsheet. The expensive part is not the typing — it is the duplicated invoice paid twice, the VAT amount that does not match its rate, the total that quietly disagrees with its line items. InvoiceDesk is built to one rule: <strong>never guess, never silently drop a document.</strong></p>
+<ul class="check"><li><strong>Intake</strong> — drag-and-drop upload or folder ingest; PDFs read with pdftotext, unreadable files go straight to review.</li><li><strong>Extraction</strong> — vendor, invoice number, date, tax ID, currency, line items, subtotal, tax and total, with a confidence score per field. European formats (2.676,00) parse alongside US/UK formats (2,676.00).</li><li><strong>Validation</strong> — line items must sum to the subtotal, subtotal + tax must equal the total, the printed tax rate must match the tax charged, and the same vendor + invoice number cannot appear twice.</li><li><strong>Review &amp; export</strong> — clean invoices file themselves; anything else waits in a queue showing the specific failure, for a person to correct and approve. Approved invoices export to CSV with totals per currency.</li></ul>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+<div class="sec-head"><h2>See it</h2><span class="mono">Real screenshots from the running demo</span></div>
+<div class="shots"><figure><img src="review-queue.png" alt="InvoiceDesk review queue flagging invoice faults with specific reasons" loading="lazy"><figcaption>The review queue: each flagged invoice shows the exact failure, e.g. VAT maths that does not match the printed rate.</figcaption></figure><figure><img src="dashboard.png" alt="InvoiceDesk dashboard with approved and flagged invoice counts" loading="lazy"><figcaption>Dashboard: approved vs flagged at a glance, totals reported per currency.</figcaption></figure></div>
+</div></section>
+<div class="refusal"><div class="wrap">
+<h2>What it refuses to do</h2><p>It refuses to approve an invoice that disagrees with itself. A wrong total, wrong VAT maths, a duplicate, a missing tax ID, a future date — each one stops in the review queue with the reason written out, like <strong>“VAT maths error: 21% of €1,879.00 is €394.59, invoice shows €200.00.”</strong></p><p>The sample set was designed before the extractor: 9 planted faults among 20 invoices. All 9 were caught — including the duplicate, while a lookalike invoice with identical amounts from a different vendor was correctly passed.</p>
+</div></div>
+<section><div class="wrap">
+<div class="sec-head"><h2>Tests &amp; stack</h2><span class="mono">Evidence</span></div>
+<p class="body">15 unit tests pass, covering clean US/EU extraction, European number formats, PDF intake, reconciliation and VAT-maths failures, duplicate detection and CSV export.</p>
+<p class="mono">Python (stdlib) · SQLite · HTML/CSS/JS · CSV export</p>
+<p class="body" style="margin-top:16px">Full results for all six demo systems: <a href="../test-report/"><strong>73/73 test report →</strong></a></p>
+</div></section>
+<div class="cta"><div class="wrap">
+<span class="mono" style="color:var(--signal)">Next step</span>
+<h2 style="margin-top:16px">Drowning in supplier invoices?</h2><p>Send me your invoice format and monthly volume. I reply with exact scope, a fixed price in writing and a delivery date — invoice/document pipelines sit inside my Workflow Automation service.</p>
+<div class="row"><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Workflow Automation from $29 →</a><a class="btn ghost" style="color:var(--paper);border-color:var(--paper)" href="../leaddesk-demo/">Try the LeadDesk demo</a></div>
+</div></div>
+</main>
+<footer><div class="wrap"><span>RAISH ANWAR · AI AUTOMATION DEVELOPER</span><span><a href="https://contra.com/raishanwar">contra.com/raishanwar</a> · <a href="https://github.com/RaishAnwar">github.com/RaishAnwar</a></span></div></footer>
+</body></html>

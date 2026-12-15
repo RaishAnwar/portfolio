@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InboxDesk — Email Triage With Human Approval — Concept Demo by Raish Anwar</title>
+<meta name="description" content="Concept demo: 32 synthetic emails triaged with reasons, drafts from facts only, approval gate enforced. 16/16 tests pass.">
+<style>
+:root{--ink:#121417;--paper:#F6F2EA;--forest:#123B2F;--signal:#D8E64A;--teal:#1F7A5C;--clay:#C96F4A;--ochre:#D9A441;--slate:#5A6470;--hair:#D6D0C4;--white:#fff}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:400 17px/1.65 "Noto Sans","Inter",system-ui,sans-serif}
+.mono{font-family:"Liberation Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+.wrap{max-width:1020px;margin:0 auto;padding:0 24px}
+header{background:var(--paper);border-bottom:1px solid var(--hair)}nav{display:flex;gap:24px;align-items:center;padding:16px 0}
+.logo{font-weight:800;font-size:19px;text-decoration:none;color:var(--ink)}.logo span{background:var(--signal);padding:0 6px}
+nav a.back{margin-left:auto;color:var(--slate);text-decoration:none;font-size:15px}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:12px 22px;font-weight:700;font-size:15px;border:2px solid var(--ink)}
+.btn.signal{background:var(--signal);color:var(--ink)}.btn.ghost{background:transparent;color:var(--ink)}
+.hero{background:var(--ink);color:var(--paper);padding:56px 0}
+.eyebrow{color:var(--signal);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid #33383f;padding-bottom:14px;margin-bottom:28px}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.06;letter-spacing:-.025em;max-width:20ch}
+.hero p{margin-top:22px;font-size:19px;color:#c9ced4;max-width:62ch}
+.demo-note{margin-top:26px;border:2px solid var(--signal);padding:14px 18px;color:var(--paper);font-size:15.5px;max-width:72ch}
+section{padding:64px 0}h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:-.02em;margin-bottom:20px}
+.sec-head{border-bottom:1px solid var(--hair);padding-bottom:12px;margin-bottom:32px;display:flex;justify-content:space-between;align-items:baseline}
+.sec-head .mono{color:var(--slate)}
+p.body{color:#2b2f35;max-width:72ch;margin-bottom:16px}
+figure{border:3px solid var(--ink);box-shadow:14px 14px 0 var(--ink);background:var(--white);margin:8px 0 18px}
+figure img{width:100%;display:block}figcaption{padding:12px 16px;color:var(--slate);font-size:14.5px;border-top:1px solid var(--hair)}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+ul.check{list-style:none;padding:0;max-width:760px}
+ul.check li{padding:10px 0 10px 26px;position:relative;border-bottom:1px dashed var(--hair)}
+ul.check li::before{content:"—";position:absolute;left:0;color:var(--teal);font-weight:700}
+.facts{display:flex;flex-wrap:wrap;border-top:2px solid var(--ink);margin-top:36px}
+.fact{flex:1 1 200px;padding:18px 24px 0 0}.fact b{display:block;font-size:26px}.fact span{color:var(--slate);font-size:14px}
+.refusal{background:var(--forest);color:var(--paper);padding:56px 0}.refusal h2{color:var(--paper)}
+.refusal p{color:#c4d6cd;max-width:72ch;margin-bottom:14px}.refusal strong{color:var(--signal)}
+.cta{background:var(--ink);color:var(--paper);padding:72px 0}.cta p{color:#c9ced4;margin:18px 0 30px;max-width:58ch;font-size:18px}
+.cta .row{display:flex;gap:14px;flex-wrap:wrap}
+footer{background:var(--ink);color:#9aa3ad;border-top:1px solid #33383f;padding:24px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}footer a{color:var(--paper)}
+@media(max-width:760px){.shots{grid-template-columns:1fr}section{padding:48px 0}}
+</style></head><body>
+<header><div class="wrap"><nav><a class="logo" href="../">Raish <span>Anwar</span></a><a class="back" href="../#work">← All work</a><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Hire me on Contra</a></nav></div></header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="eyebrow mono"><span>Email automation · InboxDesk</span><span>Concept demo</span></div>
+<h1>The urgent email first. Nothing sent without a human yes.</h1><p>InboxDesk classifies and prioritises a business inbox with inspectable reasons, drafts replies from facts in the message itself, and enforces one rule at the API level: no draft can be sent until a human approved that exact text.</p>
+<div class="demo-note"><strong>Honest label:</strong> self-initiated concept build. All 32 emails, senders and phone numbers are synthetic. No real mailbox was read and no real email is sent — approved drafts land in a simulated outbox, and the interface says so.</div>
+<div class="facts"><div class="fact"><b>16/16</b><span>scripted tests passing</span></div><div class="fact"><b>32 emails</b><span>5 urgent, 9 follow-ups overdue</span></div><div class="fact"><b>HTTP 403</b><span>send-before-approval is refused</span></div><div class="fact"><b>32/32</b><span>category & priority on labelled set*</span></div></div>
+</div></div>
+<section><div class="wrap">
+<div class="sec-head"><h2>What it does</h2><span class="mono">The system</span></div>
+<p class='body'>A home-service company's inbox mixes a burst pipe at 7am, a large development enquiry, an invoice dispute and four newsletters — in arrival order. The owner does not need an assistant that replies by itself; they need the important mail first, a draft ready to check, and a guarantee nothing leaves without a human saying yes.</p>
+<ul class="check"><li><strong>Classification with reasons</strong> — every message categorised and prioritised by inspectable rules, with the why shown: “fault reported (subject)”, “large-value opportunity”. Nothing is a black box.</li><li><strong>Urgent surfacing</strong> — urgent unanswered mail sits at the top with an alerts strip, ahead of everything regardless of arrival time.</li><li><strong>Drafts from facts, not invention</strong> — assembled from what the email contains (phone number, invoice reference, amount in dispute) plus fixed policy. An enquiry draft never quotes a job price.</li><li><strong>Follow-up discipline</strong> — unanswered mail flagged past its response target (urgent 1h, high 24h, normal 72h). Spam gets no draft at all.</li></ul>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+<div class="sec-head"><h2>See it</h2><span class="mono">Real screenshots from the running demo</span></div>
+<div class="shots"><figure><img src="dashboard.png" alt="InboxDesk triage dashboard with priorities, reasons and approval queue" loading="lazy"><figcaption>Triage view: priorities, the reasons behind them, and drafts waiting for approval.</figcaption></figure><figure><img src="mobile.png" alt="InboxDesk on a phone" loading="lazy"><figcaption>The same queue on a phone — urgent first, wherever the owner is.</figcaption></figure></div>
+</div></section>
+<div class="refusal"><div class="wrap">
+<h2>What it refuses to do</h2><p>It refuses to send. The send action returns <strong>HTTP 403 unless a human approved that exact draft first</strong> — approval is a system rule, not a promise. Rejected and pending drafts cannot be sent; sent drafts cannot be edited or resent.</p><p>*Honest caveat on the 32/32 accuracy: the rules were tuned against this same labelled set, so treat it as “the logic is verified and inspectable”, not a claim about a stranger's inbox. Testing did catch real misreads — a hotel asking about “emergency call-out terms” was first flagged urgent; both rules were corrected.</p>
+</div></div>
+<section><div class="wrap">
+<div class="sec-head"><h2>Tests &amp; stack</h2><span class="mono">Evidence</span></div>
+<p class="body">16/16 scripted tests pass, including the approval gate end to end: send-before-approval returns 403, approve-then-send lands in the simulated outbox with the human's edited text.</p>
+<p class="mono">Python (stdlib) · SQLite · HTML/CSS/JS</p>
+<p class="body" style="margin-top:16px">Full results for all six demo systems: <a href="../test-report/"><strong>73/73 test report →</strong></a></p>
+</div></section>
+<div class="cta"><div class="wrap">
+<span class="mono" style="color:var(--signal)">Next step</span>
+<h2 style="margin-top:16px">Important mail buried under newsletters?</h2><p>Tell me what your inbox mixes together — enquiries, invoices, support. I reply with exact scope and a fixed price in writing. Email triage sits inside my Workflow Automation service.</p>
+<div class="row"><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Workflow Automation from $29 →</a><a class="btn ghost" style="color:var(--paper);border-color:var(--paper)" href="../leaddesk-demo/">Try the LeadDesk demo</a></div>
+</div></div>
+</main>
+<footer><div class="wrap"><span>RAISH ANWAR · AI AUTOMATION DEVELOPER</span><span><a href="https://contra.com/raishanwar">contra.com/raishanwar</a> · <a href="https://github.com/RaishAnwar">github.com/RaishAnwar</a></span></div></footer>
+</body></html>
