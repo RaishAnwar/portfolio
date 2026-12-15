@@ -1,73 +1,144 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InvoiceDesk — Invoice Extraction & Review Queue — Concept Demo by Raish Anwar</title>
-<meta name="description" content="Concept demo: 20 sample invoices, 11 auto-approved, 9 planted faults caught with reasons. 15/15 tests pass.">
+<title>InvoiceDesk — Invoice Extraction & Review Queue — Interactive Concept Demo by Raish Anwar</title><meta name="description" content="Interactive concept demo: validate sample invoices, faulty ones stop in a review queue with exact reasons. 15/15 tests pass.">
 <style>
-:root{--ink:#121417;--paper:#F6F2EA;--forest:#123B2F;--signal:#D8E64A;--teal:#1F7A5C;--clay:#C96F4A;--ochre:#D9A441;--slate:#5A6470;--hair:#D6D0C4;--white:#fff}
-*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:400 17px/1.65 "Noto Sans","Inter",system-ui,sans-serif}
-.mono{font-family:"Liberation Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
-.wrap{max-width:1020px;margin:0 auto;padding:0 24px}
-header{background:var(--paper);border-bottom:1px solid var(--hair)}nav{display:flex;gap:24px;align-items:center;padding:16px 0}
+:root{--ink:#121417;--paper:#F6F2EA;--forest:#123B2F;--signal:#D8E64A;--teal:#1F7A5C;--clay:#C96F4A;--ochre:#D9A441;--slate:#5A6470;--hair:#D6D0C4;--white:#fff;--red:#B3261E}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:400 16.5px/1.6 "Noto Sans","Inter",system-ui,sans-serif}
+.mono{font-family:"Liberation Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;font-size:11.5px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:var(--paper);border-bottom:1px solid var(--hair)}nav{display:flex;gap:20px;align-items:center;padding:14px 0;flex-wrap:wrap}
 .logo{font-weight:800;font-size:19px;text-decoration:none;color:var(--ink)}.logo span{background:var(--signal);padding:0 6px}
 nav a.back{margin-left:auto;color:var(--slate);text-decoration:none;font-size:15px}
-.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:12px 22px;font-weight:700;font-size:15px;border:2px solid var(--ink)}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:11px 20px;font-weight:700;font-size:15px;border:2px solid var(--ink);cursor:pointer;font-family:inherit}
 .btn.signal{background:var(--signal);color:var(--ink)}.btn.ghost{background:transparent;color:var(--ink)}
-.hero{background:var(--ink);color:var(--paper);padding:56px 0}
-.eyebrow{color:var(--signal);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid #33383f;padding-bottom:14px;margin-bottom:28px}
-h1{font-size:clamp(34px,5.4vw,58px);line-height:1.06;letter-spacing:-.025em;max-width:20ch}
-.hero p{margin-top:22px;font-size:19px;color:#c9ced4;max-width:62ch}
-.demo-note{margin-top:26px;border:2px solid var(--signal);padding:14px 18px;color:var(--paper);font-size:15.5px;max-width:72ch}
-section{padding:64px 0}h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:-.02em;margin-bottom:20px}
-.sec-head{border-bottom:1px solid var(--hair);padding-bottom:12px;margin-bottom:32px;display:flex;justify-content:space-between;align-items:baseline}
+.btn.small{padding:7px 13px;font-size:13.5px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.hero{background:var(--ink);color:var(--paper);padding:48px 0 40px}
+.eyebrow{color:var(--signal);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid #33383f;padding-bottom:12px;margin-bottom:24px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.08;letter-spacing:-.025em;max-width:22ch}
+.hero p{margin-top:18px;font-size:18px;color:#c9ced4;max-width:64ch}
+.demo-note{margin-top:22px;border:2px solid var(--signal);padding:12px 16px;font-size:15px;max-width:76ch}
+section{padding:52px 0}h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.02em}
+.sec-head{border-bottom:1px solid var(--hair);padding-bottom:10px;margin-bottom:26px;display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
 .sec-head .mono{color:var(--slate)}
-p.body{color:#2b2f35;max-width:72ch;margin-bottom:16px}
-figure{border:3px solid var(--ink);box-shadow:14px 14px 0 var(--ink);background:var(--white);margin:8px 0 18px}
-figure img{width:100%;display:block}figcaption{padding:12px 16px;color:var(--slate);font-size:14.5px;border-top:1px solid var(--hair)}
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:36px}
-ul.check{list-style:none;padding:0;max-width:760px}
-ul.check li{padding:10px 0 10px 26px;position:relative;border-bottom:1px dashed var(--hair)}
+.panel{background:var(--white);border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.kpi{border:1px solid var(--hair);background:var(--white);padding:18px}.kpi b{display:block;font-size:27px;letter-spacing:-.02em}
+.kpi span{color:var(--slate);font-size:13.5px}.up{color:var(--teal);font-weight:700}.down{color:var(--red);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:9px 8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+th{font-family:"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.1em;font-size:11px;color:var(--slate)}
+.badge{display:inline-block;padding:2px 9px;font-weight:700;font-size:12px;border:1.5px solid var(--ink)}
+.b-ok{background:var(--signal)}.b-bad{background:#F6D5D2;color:var(--red);border-color:var(--red)}.b-warn{background:var(--ochre)}
+.b-urgent{background:var(--red);color:#fff;border-color:var(--red)}.b-high{background:var(--clay);color:#fff}.b-norm{background:var(--white)}.b-low{background:#E8E2D4;color:var(--slate)}
+input,select,textarea{font:inherit;padding:10px 12px;border:2px solid var(--ink);background:var(--white);width:100%}
+label{font-weight:700;font-size:14px;display:block;margin:14px 0 6px}
+.chip{border:1.5px solid var(--ink);background:var(--white);padding:7px 13px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit}
+.chip:hover,.chip.on{background:var(--signal)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.slot{border:2px solid var(--ink);background:var(--white);padding:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+.slot:hover{background:var(--signal)}.slot.taken{opacity:.4;text-decoration:line-through;cursor:not-allowed}.slot.sel{background:var(--forest);color:var(--paper)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:14px}
+.chat{height:340px;overflow-y:auto;border:2px solid var(--ink);background:var(--paper);padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:84%;padding:10px 14px;font-size:15px;border:1.5px solid var(--ink)}
+.msg.me{align-self:flex-end;background:var(--signal)}.msg.bot{align-self:flex-start;background:var(--white)}
+.msg .src{display:block;margin-top:6px;font-size:11.5px;color:var(--slate);font-family:"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;gap:10px;margin-top:12px}.row input{flex:1}
+.alert{border-left:6px solid var(--clay);background:#FBF3EC;padding:12px 16px;margin-bottom:12px;font-size:15px}
+.alert.red{border-color:var(--red);background:#FBEEEC}.alert.ok{border-color:var(--teal);background:#EDF5F0}
+.bar-row{display:grid;grid-template-columns:86px 1fr 76px;gap:12px;align-items:center;margin:9px 0;font-size:14px}
+.bar{height:22px;background:#E8E2D4;border:1.5px solid var(--ink)}.bar i{display:block;height:100%;background:var(--teal)}
+.bar i.clay{background:var(--clay)}.bar i.ochre{background:var(--ochre)}
+.mail{border:1px solid var(--hair);background:var(--white);padding:14px 16px;margin-bottom:12px;cursor:pointer}
+.mail:hover{border-color:var(--ink)}.mail.sel{border:2.5px solid var(--ink);box-shadow:7px 7px 0 var(--ink)}
+.mail h3{font-size:16px}.mail p{color:var(--slate);font-size:14px}
+.why{font-size:13px;color:var(--forest);margin-top:6px}
+.refusal{background:var(--forest);color:var(--paper);padding:52px 0}.refusal p{color:#c4d6cd;max-width:74ch;margin-top:14px}.refusal strong{color:var(--signal)}
+.cta{background:var(--ink);color:var(--paper);padding:64px 0}.cta p{color:#c9ced4;margin:16px 0 28px;max-width:58ch;font-size:18px}
+.cta .row2{display:flex;gap:14px;flex-wrap:wrap}
+footer{background:var(--ink);color:#9aa3ad;border-top:1px solid #33383f;padding:22px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}footer a{color:var(--paper)}
+figure{border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);background:var(--white)}figure img{width:100%;display:block}
+figcaption{padding:11px 15px;color:var(--slate);font-size:14px;border-top:1px solid var(--hair)}
+ul.check{list-style:none;padding:0;max-width:780px}ul.check li{padding:9px 0 9px 26px;position:relative;border-bottom:1px dashed var(--hair)}
 ul.check li::before{content:"—";position:absolute;left:0;color:var(--teal);font-weight:700}
-.facts{display:flex;flex-wrap:wrap;border-top:2px solid var(--ink);margin-top:36px}
-.fact{flex:1 1 200px;padding:18px 24px 0 0}.fact b{display:block;font-size:26px}.fact span{color:var(--slate);font-size:14px}
-.refusal{background:var(--forest);color:var(--paper);padding:56px 0}.refusal h2{color:var(--paper)}
-.refusal p{color:#c4d6cd;max-width:72ch;margin-bottom:14px}.refusal strong{color:var(--signal)}
-.cta{background:var(--ink);color:var(--paper);padding:72px 0}.cta p{color:#c9ced4;margin:18px 0 30px;max-width:58ch;font-size:18px}
-.cta .row{display:flex;gap:14px;flex-wrap:wrap}
-footer{background:var(--ink);color:#9aa3ad;border-top:1px solid #33383f;padding:24px 0;font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}footer a{color:var(--paper)}
-@media(max-width:760px){.shots{grid-template-columns:1fr}section{padding:48px 0}}
+@media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr}.panel{padding:16px;box-shadow:7px 7px 0 var(--ink)}section{padding:40px 0}}
 </style></head><body>
 <header><div class="wrap"><nav><a class="logo" href="../">Raish <span>Anwar</span></a><a class="back" href="../#work">← All work</a><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Hire me on Contra</a></nav></div></header>
 <main>
 <div class="hero"><div class="wrap">
-<div class="eyebrow mono"><span>Document automation · InvoiceDesk</span><span>Concept demo</span></div>
-<h1>Invoices that check themselves before they reach your books.</h1><p>InvoiceDesk extracts supplier invoices, reconciles every total against its line items and tax rate, and sends anything doubtful to a human review queue with the exact reason — never a silent guess.</p>
-<div class="demo-note"><strong>Honest label:</strong> self-initiated concept build. All 20 invoices, vendors and figures are fictional sample data. Sample files only; no accounting system is connected and no client results are claimed.</div>
-<div class="facts"><div class="fact"><b>11 / 20</b><span>clean invoices auto-approved</span></div><div class="fact"><b>9 / 9</b><span>planted faults caught with reasons</span></div><div class="fact"><b>15/15</b><span>scripted tests passing</span></div><div class="fact"><b>USD · EUR · GBP</b><span>VAT and sales-tax invoices</span></div></div>
+<div class="eyebrow mono"><span>Document automation · InvoiceDesk</span><span>Interactive concept demo · Runs in your browser</span></div>
+<h1>Invoices that check themselves before they reach your books.</h1><p>Extract, reconcile, and send anything doubtful to a human review queue with the exact reason — never a silent guess. Try the validation yourself below.</p>
+<div class="demo-note"><strong>Honest label:</strong> self-initiated concept build. All invoices, vendors and figures are fictional sample data. No accounting system is connected and no client results are claimed. Everything below runs client-side in your browser — no data leaves this page.</div>
 </div></div>
+
 <section><div class="wrap">
-<div class="sec-head"><h2>What it does</h2><span class="mono">The system</span></div>
-<p class='body'>A distributor or agency processing 50–500 supplier invoices a month usually has one person retyping totals into a spreadsheet. The expensive part is not the typing — it is the duplicated invoice paid twice, the VAT amount that does not match its rate, the total that quietly disagrees with its line items. InvoiceDesk is built to one rule: <strong>never guess, never silently drop a document.</strong></p>
-<ul class="check"><li><strong>Intake</strong> — drag-and-drop upload or folder ingest; PDFs read with pdftotext, unreadable files go straight to review.</li><li><strong>Extraction</strong> — vendor, invoice number, date, tax ID, currency, line items, subtotal, tax and total, with a confidence score per field. European formats (2.676,00) parse alongside US/UK formats (2,676.00).</li><li><strong>Validation</strong> — line items must sum to the subtotal, subtotal + tax must equal the total, the printed tax rate must match the tax charged, and the same vendor + invoice number cannot appear twice.</li><li><strong>Review &amp; export</strong> — clean invoices file themselves; anything else waits in a queue showing the specific failure, for a person to correct and approve. Approved invoices export to CSV with totals per currency.</li></ul>
-</div></section>
-<section style="padding-top:0"><div class="wrap">
-<div class="sec-head"><h2>See it</h2><span class="mono">Real screenshots from the running demo</span></div>
-<div class="shots"><figure><img src="review-queue.png" alt="InvoiceDesk review queue flagging invoice faults with specific reasons" loading="lazy"><figcaption>The review queue: each flagged invoice shows the exact failure, e.g. VAT maths that does not match the printed rate.</figcaption></figure><figure><img src="dashboard.png" alt="InvoiceDesk dashboard with approved and flagged invoice counts" loading="lazy"><figcaption>Dashboard: approved vs flagged at a glance, totals reported per currency.</figcaption></figure></div>
-</div></section>
-<div class="refusal"><div class="wrap">
-<h2>What it refuses to do</h2><p>It refuses to approve an invoice that disagrees with itself. A wrong total, wrong VAT maths, a duplicate, a missing tax ID, a future date — each one stops in the review queue with the reason written out, like <strong>“VAT maths error: 21% of €1,879.00 is €394.59, invoice shows €200.00.”</strong></p><p>The sample set was designed before the extractor: 9 planted faults among 20 invoices. All 9 were caught — including the duplicate, while a lookalike invoice with identical amounts from a different vendor was correctly passed.</p>
-</div></div>
+<div class="sec-head"><h2>Try it: run the validation</h2><span class="mono">8 sample invoices · 4 clean · 4 faulty</span></div>
+<p style="max-width:74ch;margin-bottom:20px">These are fictional sample invoices. Press <strong>Validate all</strong> — clean ones auto-approve, faulty ones stop in the review queue with the exact reason. Then approve or reject each flagged invoice like a finance reviewer would.</p>
+<div class="panel">
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+<button class="btn signal" id="run">Validate all invoices</button>
+<button class="btn ghost" id="reset">Reset</button>
+<span class="mono" id="summary" style="align-self:center"></span></div>
+<div style="overflow-x:auto"><table id="tbl"><thead><tr><th>Invoice</th><th>Vendor</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Status</th><th>Reason / action</th></tr></thead><tbody></tbody></table></div>
+<div id="totals" style="margin-top:18px"></div>
+</div>
+<div class="grid2" style="margin-top:36px">
+<figure><img src="review-queue.png" alt="InvoiceDesk review queue in the full build" loading="lazy"><figcaption>The full build's review queue — same rule: specific reason, human decides.</figcaption></figure>
+<div><h2 style="margin-bottom:16px">What the full system does</h2><ul class="check">
+<li><strong>Intake</strong> — drag-and-drop or folder ingest; PDFs via pdftotext, unreadable files go straight to review.</li>
+<li><strong>Extraction</strong> — vendor, number, date, tax ID, line items, totals, confidence per field. European 2.676,00 and US 2,676.00 both parse.</li>
+<li><strong>Validation</strong> — lines sum to subtotal, subtotal + tax = total, printed rate matches tax charged, no duplicate vendor + number.</li>
+<li><strong>Export</strong> — approved invoices to CSV, totals per currency (USD/EUR/GBP, VAT and sales tax).</li></ul></div>
+</div></div></section>
+<div class="refusal"><div class="wrap"><h2>What it refuses to do</h2><p>It refuses to approve an invoice that disagrees with itself — wrong total, wrong VAT maths, a duplicate, a future date. In the full build's 20-invoice sample set, <strong>11 clean invoices auto-approved and all 9 planted faults were caught</strong>, including the duplicate, while a lookalike invoice with identical amounts from a different vendor correctly passed.</p></div></div>
 <section><div class="wrap">
 <div class="sec-head"><h2>Tests &amp; stack</h2><span class="mono">Evidence</span></div>
-<p class="body">15 unit tests pass, covering clean US/EU extraction, European number formats, PDF intake, reconciliation and VAT-maths failures, duplicate detection and CSV export.</p>
-<p class="mono">Python (stdlib) · SQLite · HTML/CSS/JS · CSV export</p>
-<p class="body" style="margin-top:16px">Full results for all six demo systems: <a href="../test-report/"><strong>73/73 test report →</strong></a></p>
+<p style="max-width:74ch">15 unit tests pass in the full build: clean US/EU extraction, European number formats, PDF intake, reconciliation and VAT-maths failures, duplicate detection, CSV export.</p>
+<p class="mono" style="margin-top:16px">Python (stdlib) · SQLite · HTML/CSS/JS · CSV export</p>
+<p style="margin-top:14px">All six demo systems: <a href="../test-report/"><strong>73/73 test report →</strong></a></p>
 </div></section>
-<div class="cta"><div class="wrap">
-<span class="mono" style="color:var(--signal)">Next step</span>
-<h2 style="margin-top:16px">Drowning in supplier invoices?</h2><p>Send me your invoice format and monthly volume. I reply with exact scope, a fixed price in writing and a delivery date — invoice/document pipelines sit inside my Workflow Automation service.</p>
-<div class="row"><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Workflow Automation from $29 →</a><a class="btn ghost" style="color:var(--paper);border-color:var(--paper)" href="../leaddesk-demo/">Try the LeadDesk demo</a></div>
-</div></div>
-</main>
+<div class="cta"><div class="wrap"><span class="mono" style="color:var(--signal)">Next step</span>
+<h2 style="margin-top:14px">Drowning in supplier invoices?</h2><p>Send me your invoice format and monthly volume. I reply with exact scope, a fixed price in writing and a delivery date — invoice/document pipelines sit inside my Workflow Automation service.</p>
+<div class="row2"><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Workflow Automation from $29 →</a><a class="btn ghost" style="color:var(--paper);border-color:var(--paper)" href="../leaddesk-demo/">Try the LeadDesk demo</a></div>
+</div></div></main>
 <footer><div class="wrap"><span>RAISH ANWAR · AI AUTOMATION DEVELOPER</span><span><a href="https://contra.com/raishanwar">contra.com/raishanwar</a> · <a href="https://github.com/RaishAnwar">github.com/RaishAnwar</a></span></div></footer>
-</body></html>
+<script>
+const INV=[
+ {id:'INV-1001',vendor:'Austin Office Supply (US)',cur:'$',sub:420.00,taxRate:8.25,tax:34.65,total:454.65},
+ {id:'INV-1002',vendor:'Müller GmbH (DE)',cur:'€',sub:1879.00,taxRate:21,tax:394.59,total:2273.59},
+ {id:'INV-1003',vendor:'Thames Print Ltd (UK)',cur:'£',sub:640.00,taxRate:20,tax:128.00,total:768.00},
+ {id:'INV-1004',vendor:'Lyon Packaging (FR)',cur:'€',sub:950.00,taxRate:20,tax:190.00,total:1140.00},
+ {id:'INV-1005',vendor:'Müller GmbH (DE)',cur:'€',sub:1879.00,taxRate:21,tax:200.00,total:2079.00},
+ {id:'INV-1001',vendor:'Austin Office Supply (US)',cur:'$',sub:420.00,taxRate:8.25,tax:34.65,total:454.65},
+ {id:'INV-1007',vendor:'Denver Parts Co (US)',cur:'$',sub:1250.00,taxRate:8,tax:100.00,total:1400.00},
+ {id:'INV-1008',vendor:'Milano Textiles (IT)',cur:'€',sub:720.00,taxRate:22,tax:158.40,total:878.40,future:true},
+];
+let state=INV.map(()=>({status:'pending',reason:''}));
+const fmt=(c,n)=>c+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function validate(){
+ const seen=new Set();
+ INV.forEach((v,i)=>{
+  const key=v.vendor+'|'+v.id, expTax=+(v.sub*v.taxRate/100).toFixed(2), expTotal=+(v.sub+v.tax).toFixed(2);
+  if(seen.has(key)){state[i]={status:'review',reason:'Duplicate: '+v.id+' from this vendor already processed.'};}
+  else if(Math.abs(expTax-v.tax)>0.01){state[i]={status:'review',reason:'Tax maths error: '+v.taxRate+'% of '+fmt(v.cur,v.sub)+' is '+fmt(v.cur,expTax)+', invoice shows '+fmt(v.cur,v.tax)+'.'};}
+  else if(Math.abs(expTotal-v.total)>0.01){state[i]={status:'review',reason:'Total mismatch: subtotal + tax = '+fmt(v.cur,expTotal)+', invoice total is '+fmt(v.cur,v.total)+'.'};}
+  else if(v.future){state[i]={status:'review',reason:'Future-dated invoice — date is after today.'};}
+  else state[i]={status:'approved',reason:'All checks passed.'};
+  seen.add(key);
+ }); render();
+}
+function act(i,a){state[i]={status:a,reason:a==='approved'?'Approved by reviewer.':'Rejected by reviewer — returned to vendor.'};render();}
+function render(){
+ const tb=document.querySelector('#tbl tbody');tb.innerHTML='';
+ INV.forEach((v,i)=>{const s=state[i];
+  const badge=s.status==='approved'?'<span class="badge b-ok">Approved</span>':s.status==='rejected'?'<span class="badge b-bad">Rejected</span>':s.status==='review'?'<span class="badge b-warn">Review queue</span>':'<span class="badge b-norm">Not checked</span>';
+  const action=s.status==='review'?s.reason+'<div style="margin-top:8px;display:flex;gap:8px"><button class="btn small signal" onclick="act('+i+',\'approved\')">Approve</button><button class="btn small ghost" onclick="act('+i+',\'rejected\')">Reject</button></div>':s.reason;
+  tb.innerHTML+='<tr><td><strong>'+v.id+'</strong></td><td>'+v.vendor+'</td><td>'+fmt(v.cur,v.sub)+'</td><td>'+fmt(v.cur,v.tax)+' ('+v.taxRate+'%)</td><td>'+fmt(v.cur,v.total)+'</td><td>'+badge+'</td><td>'+action+'</td></tr>';});
+ const ap=state.filter(s=>s.status==='approved').length,rv=state.filter(s=>s.status==='review').length,rj=state.filter(s=>s.status==='rejected').length;
+ document.getElementById('summary').textContent=ap+' approved · '+rv+' in review · '+rj+' rejected';
+ const tot={};INV.forEach((v,i)=>{if(state[i].status==='approved')tot[v.cur]=(tot[v.cur]||0)+v.total;});
+ document.getElementById('totals').innerHTML=ap?'<strong>Approved totals by currency:</strong> '+Object.entries(tot).map(([c,n])=>fmt(c,n)).join(' · '):'';
+}
+document.getElementById('run').onclick=validate;
+document.getElementById('reset').onclick=()=>{state=INV.map(()=>({status:'pending',reason:''}));render();};
+render();
+</script></body></html>

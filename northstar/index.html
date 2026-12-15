@@ -1,73 +1,139 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NorthStar — Weekly Reporting Dashboard — Concept Demo by Raish Anwar</title>
-<meta name="description" content="Concept demo: weekly KPI reporting for a fictional home-service company, 15 planted data errors caught. 9/9 tests pass.">
+<title>NorthStar — Weekly Reporting Dashboard — Interactive Concept Demo by Raish Anwar</title><meta name="description" content="Interactive concept demo: weekly KPI dashboard with location filters, named alerts and owner summary. 9/9 tests pass.">
 <style>
-:root{--ink:#121417;--paper:#F6F2EA;--forest:#123B2F;--signal:#D8E64A;--teal:#1F7A5C;--clay:#C96F4A;--ochre:#D9A441;--slate:#5A6470;--hair:#D6D0C4;--white:#fff}
-*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:400 17px/1.65 "Noto Sans","Inter",system-ui,sans-serif}
-.mono{font-family:"Liberation Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
-.wrap{max-width:1020px;margin:0 auto;padding:0 24px}
-header{background:var(--paper);border-bottom:1px solid var(--hair)}nav{display:flex;gap:24px;align-items:center;padding:16px 0}
+:root{--ink:#121417;--paper:#F6F2EA;--forest:#123B2F;--signal:#D8E64A;--teal:#1F7A5C;--clay:#C96F4A;--ochre:#D9A441;--slate:#5A6470;--hair:#D6D0C4;--white:#fff;--red:#B3261E}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:400 16.5px/1.6 "Noto Sans","Inter",system-ui,sans-serif}
+.mono{font-family:"Liberation Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;font-size:11.5px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:var(--paper);border-bottom:1px solid var(--hair)}nav{display:flex;gap:20px;align-items:center;padding:14px 0;flex-wrap:wrap}
 .logo{font-weight:800;font-size:19px;text-decoration:none;color:var(--ink)}.logo span{background:var(--signal);padding:0 6px}
 nav a.back{margin-left:auto;color:var(--slate);text-decoration:none;font-size:15px}
-.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:12px 22px;font-weight:700;font-size:15px;border:2px solid var(--ink)}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:11px 20px;font-weight:700;font-size:15px;border:2px solid var(--ink);cursor:pointer;font-family:inherit}
 .btn.signal{background:var(--signal);color:var(--ink)}.btn.ghost{background:transparent;color:var(--ink)}
-.hero{background:var(--ink);color:var(--paper);padding:56px 0}
-.eyebrow{color:var(--signal);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid #33383f;padding-bottom:14px;margin-bottom:28px}
-h1{font-size:clamp(34px,5.4vw,58px);line-height:1.06;letter-spacing:-.025em;max-width:20ch}
-.hero p{margin-top:22px;font-size:19px;color:#c9ced4;max-width:62ch}
-.demo-note{margin-top:26px;border:2px solid var(--signal);padding:14px 18px;color:var(--paper);font-size:15.5px;max-width:72ch}
-section{padding:64px 0}h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:-.02em;margin-bottom:20px}
-.sec-head{border-bottom:1px solid var(--hair);padding-bottom:12px;margin-bottom:32px;display:flex;justify-content:space-between;align-items:baseline}
+.btn.small{padding:7px 13px;font-size:13.5px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.hero{background:var(--ink);color:var(--paper);padding:48px 0 40px}
+.eyebrow{color:var(--signal);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid #33383f;padding-bottom:12px;margin-bottom:24px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.08;letter-spacing:-.025em;max-width:22ch}
+.hero p{margin-top:18px;font-size:18px;color:#c9ced4;max-width:64ch}
+.demo-note{margin-top:22px;border:2px solid var(--signal);padding:12px 16px;font-size:15px;max-width:76ch}
+section{padding:52px 0}h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.02em}
+.sec-head{border-bottom:1px solid var(--hair);padding-bottom:10px;margin-bottom:26px;display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
 .sec-head .mono{color:var(--slate)}
-p.body{color:#2b2f35;max-width:72ch;margin-bottom:16px}
-figure{border:3px solid var(--ink);box-shadow:14px 14px 0 var(--ink);background:var(--white);margin:8px 0 18px}
-figure img{width:100%;display:block}figcaption{padding:12px 16px;color:var(--slate);font-size:14.5px;border-top:1px solid var(--hair)}
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:36px}
-ul.check{list-style:none;padding:0;max-width:760px}
-ul.check li{padding:10px 0 10px 26px;position:relative;border-bottom:1px dashed var(--hair)}
+.panel{background:var(--white);border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.kpi{border:1px solid var(--hair);background:var(--white);padding:18px}.kpi b{display:block;font-size:27px;letter-spacing:-.02em}
+.kpi span{color:var(--slate);font-size:13.5px}.up{color:var(--teal);font-weight:700}.down{color:var(--red);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:9px 8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+th{font-family:"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.1em;font-size:11px;color:var(--slate)}
+.badge{display:inline-block;padding:2px 9px;font-weight:700;font-size:12px;border:1.5px solid var(--ink)}
+.b-ok{background:var(--signal)}.b-bad{background:#F6D5D2;color:var(--red);border-color:var(--red)}.b-warn{background:var(--ochre)}
+.b-urgent{background:var(--red);color:#fff;border-color:var(--red)}.b-high{background:var(--clay);color:#fff}.b-norm{background:var(--white)}.b-low{background:#E8E2D4;color:var(--slate)}
+input,select,textarea{font:inherit;padding:10px 12px;border:2px solid var(--ink);background:var(--white);width:100%}
+label{font-weight:700;font-size:14px;display:block;margin:14px 0 6px}
+.chip{border:1.5px solid var(--ink);background:var(--white);padding:7px 13px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit}
+.chip:hover,.chip.on{background:var(--signal)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.slot{border:2px solid var(--ink);background:var(--white);padding:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+.slot:hover{background:var(--signal)}.slot.taken{opacity:.4;text-decoration:line-through;cursor:not-allowed}.slot.sel{background:var(--forest);color:var(--paper)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:14px}
+.chat{height:340px;overflow-y:auto;border:2px solid var(--ink);background:var(--paper);padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:84%;padding:10px 14px;font-size:15px;border:1.5px solid var(--ink)}
+.msg.me{align-self:flex-end;background:var(--signal)}.msg.bot{align-self:flex-start;background:var(--white)}
+.msg .src{display:block;margin-top:6px;font-size:11.5px;color:var(--slate);font-family:"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;gap:10px;margin-top:12px}.row input{flex:1}
+.alert{border-left:6px solid var(--clay);background:#FBF3EC;padding:12px 16px;margin-bottom:12px;font-size:15px}
+.alert.red{border-color:var(--red);background:#FBEEEC}.alert.ok{border-color:var(--teal);background:#EDF5F0}
+.bar-row{display:grid;grid-template-columns:86px 1fr 76px;gap:12px;align-items:center;margin:9px 0;font-size:14px}
+.bar{height:22px;background:#E8E2D4;border:1.5px solid var(--ink)}.bar i{display:block;height:100%;background:var(--teal)}
+.bar i.clay{background:var(--clay)}.bar i.ochre{background:var(--ochre)}
+.mail{border:1px solid var(--hair);background:var(--white);padding:14px 16px;margin-bottom:12px;cursor:pointer}
+.mail:hover{border-color:var(--ink)}.mail.sel{border:2.5px solid var(--ink);box-shadow:7px 7px 0 var(--ink)}
+.mail h3{font-size:16px}.mail p{color:var(--slate);font-size:14px}
+.why{font-size:13px;color:var(--forest);margin-top:6px}
+.refusal{background:var(--forest);color:var(--paper);padding:52px 0}.refusal p{color:#c4d6cd;max-width:74ch;margin-top:14px}.refusal strong{color:var(--signal)}
+.cta{background:var(--ink);color:var(--paper);padding:64px 0}.cta p{color:#c9ced4;margin:16px 0 28px;max-width:58ch;font-size:18px}
+.cta .row2{display:flex;gap:14px;flex-wrap:wrap}
+footer{background:var(--ink);color:#9aa3ad;border-top:1px solid #33383f;padding:22px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}footer a{color:var(--paper)}
+figure{border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);background:var(--white)}figure img{width:100%;display:block}
+figcaption{padding:11px 15px;color:var(--slate);font-size:14px;border-top:1px solid var(--hair)}
+ul.check{list-style:none;padding:0;max-width:780px}ul.check li{padding:9px 0 9px 26px;position:relative;border-bottom:1px dashed var(--hair)}
 ul.check li::before{content:"—";position:absolute;left:0;color:var(--teal);font-weight:700}
-.facts{display:flex;flex-wrap:wrap;border-top:2px solid var(--ink);margin-top:36px}
-.fact{flex:1 1 200px;padding:18px 24px 0 0}.fact b{display:block;font-size:26px}.fact span{color:var(--slate);font-size:14px}
-.refusal{background:var(--forest);color:var(--paper);padding:56px 0}.refusal h2{color:var(--paper)}
-.refusal p{color:#c4d6cd;max-width:72ch;margin-bottom:14px}.refusal strong{color:var(--signal)}
-.cta{background:var(--ink);color:var(--paper);padding:72px 0}.cta p{color:#c9ced4;margin:18px 0 30px;max-width:58ch;font-size:18px}
-.cta .row{display:flex;gap:14px;flex-wrap:wrap}
-footer{background:var(--ink);color:#9aa3ad;border-top:1px solid #33383f;padding:24px 0;font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}footer a{color:var(--paper)}
-@media(max-width:760px){.shots{grid-template-columns:1fr}section{padding:48px 0}}
+@media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr}.panel{padding:16px;box-shadow:7px 7px 0 var(--ink)}section{padding:40px 0}}
 </style></head><body>
 <header><div class="wrap"><nav><a class="logo" href="../">Raish <span>Anwar</span></a><a class="back" href="../#work">← All work</a><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Hire me on Contra</a></nav></div></header>
 <main>
 <div class="hero"><div class="wrap">
-<div class="eyebrow mono"><span>Reporting · NorthStar</span><span>Concept demo</span></div>
-<h1>A Monday report that names the problem, not just the numbers.</h1><p>NorthStar turns the exports a home-service business already produces — leads, jobs, ad spend — into a weekly dashboard, named anomaly alerts, and a ready-to-send owner summary that can never disagree with the dashboard.</p>
-<div class="demo-note"><strong>Honest label:</strong> self-initiated concept build. NorthStar Home Services is fictional; all 90 days of data are synthetic and generated by a seeded script. No live CRM or ad platform is connected and no client results are claimed.</div>
-<div class="facts"><div class="fact"><b>15 / 15</b><span>planted export errors caught & itemised</span></div><div class="fact"><b>9/9</b><span>scripted tests passing</span></div><div class="fact"><b>90 days</b><span>synthetic leads, jobs & ad spend</span></div><div class="fact"><b>3 locations</b><span>per-branch breakdowns</span></div></div>
+<div class="eyebrow mono"><span>Reporting · NorthStar</span><span>Interactive concept demo · Runs in your browser</span></div>
+<h1>A Monday report that names the problem, not just the numbers.</h1><p>Weekly KPIs, named anomaly alerts and a ready-to-send owner summary — computed from the exports the business already produces. Switch locations below.</p>
+<div class="demo-note"><strong>Honest label:</strong> self-initiated concept build. NorthStar Home Services is fictional; all data is synthetic. No live CRM or ad platform is connected and no client results are claimed. Everything below runs client-side in your browser — no data leaves this page.</div>
 </div></div>
+
 <section><div class="wrap">
-<div class="sec-head"><h2>What it does</h2><span class="mono">The system</span></div>
-<p class='body'>Every Monday, someone copies numbers out of the CRM, the ad accounts and a spreadsheet into a report. It arrives late, branches disagree about whose revenue is whose, and the things that cost money — slow lead response, creeping refunds, drifting cost per lead — surface weeks after they start.</p>
-<ul class="check"><li><strong>Live dashboard</strong> — net revenue, jobs, lead-to-job conversion, average ticket, refund rate, cost per paid lead, revenue per ad dollar and first-response time, each with a week-over-week delta.</li><li><strong>Named anomaly alerts</strong> — not “metrics changed”, but sentences an owner can act on: which location, which channel, how much, since when.</li><li><strong>Monday owner summary</strong> — a plain-text message generated from the same computed report as the dashboard, so the two can never disagree.</li><li><strong>Data-quality report on the dashboard itself</strong> — every rejected or repaired row counted, with the reason.</li></ul>
-</div></section>
-<section style="padding-top:0"><div class="wrap">
-<div class="sec-head"><h2>See it</h2><span class="mono">Real screenshots from the running demo</span></div>
-<div class="shots"><figure><img src="dashboard.png" alt="NorthStar weekly reporting dashboard with KPI cards and anomaly alerts" loading="lazy"><figcaption>Final demo week: $57,151 net revenue, 77 jobs, 43.5% conversion — synthetic figures, produced by running the pipeline.</figcaption></figure><figure><img src="mobile.png" alt="NorthStar dashboard on a phone" loading="lazy"><figcaption>The same report on a phone, for the owner checking between jobs.</figcaption></figure></div>
-</div></section>
-<div class="refusal"><div class="wrap">
-<h2>What it refuses to do</h2><p>It refuses to silently drop dirty data. The demo dataset is messy on purpose — duplicate rows, a $98,500 fat-finger ticket, a future-dated job, a refund larger than the job it refunds, money written four different ways. <strong>All 15 planted errors are caught and itemised.</strong></p><p>A non-USD amount is quarantined rather than converted, because quietly mixing currencies is how reports lie. An owner who can see exactly what was excluded can trust what remains.</p>
-</div></div>
+<div class="sec-head"><h2>Try it: this week's report</h2><span class="mono">Fictional home-service company · Synthetic data</span></div>
+<div class="chips" id="locs">
+<button class="chip on" data-loc="all">All locations</button>
+<button class="chip" data-loc="austin">Austin</button>
+<button class="chip" data-loc="dallas">Dallas</button>
+<button class="chip" data-loc="houston">Houston</button></div>
+<div class="grid3" id="kpis"></div>
+<div class="grid2" style="margin-top:28px">
+<div class="panel"><h3 style="margin-bottom:14px">Net revenue — last 8 weeks</h3><div id="chart"></div>
+<p class="mono" style="color:var(--slate);margin-top:12px">Synthetic weekly totals</p></div>
+<div><h3 style="margin-bottom:14px">Alerts that name the problem</h3><div id="alerts"></div>
+<div class="panel" style="margin-top:20px"><h3 style="margin-bottom:10px">Monday owner summary</h3>
+<p id="summary" style="font-size:15px"></p>
+<button class="btn small signal" id="copy" style="margin-top:14px">Copy summary</button> <span id="copied" class="mono"></span></div></div>
+</div>
+<div class="grid2" style="margin-top:36px">
+<figure><img src="dashboard.png" alt="NorthStar dashboard in the full build" loading="lazy"><figcaption>The full build's dashboard — same KPIs, computed from 90 days of synthetic exports.</figcaption></figure>
+<div><h2 style="margin-bottom:16px">What the full system does</h2><ul class="check">
+<li><strong>Dashboard</strong> — revenue, jobs, conversion, ticket, refund rate, cost per lead, response time, week-over-week deltas.</li>
+<li><strong>Named alerts</strong> — which location, which channel, how much, since when.</li>
+<li><strong>Owner summary</strong> — generated from the same computed report, so message and dashboard never disagree.</li>
+<li><strong>Data-quality report</strong> — every rejected or repaired row counted, with the reason.</li></ul></div>
+</div></div></section>
+<div class="refusal"><div class="wrap"><h2>What it refuses to do</h2><p>It refuses to silently drop dirty data. The full demo dataset is messy on purpose — duplicates, a $98,500 fat-finger ticket, a future-dated job, a refund larger than its job, money written four ways. <strong>All 15 planted errors are caught and itemised</strong>, and a non-USD amount is quarantined rather than converted, because quietly mixing currencies is how reports lie.</p></div></div>
 <section><div class="wrap">
 <div class="sec-head"><h2>Tests &amp; stack</h2><span class="mono">Evidence</span></div>
-<p class="body">9/9 tests pass, verifying the KPI maths, week-over-week deltas, anomaly detection (3 planted operational events found) and the data-quality rules on the synthetic set.</p>
-<p class="mono">Python (stdlib) · CSV pipeline · HTML/CSS/JS</p>
-<p class="body" style="margin-top:16px">Full results for all six demo systems: <a href="../test-report/"><strong>73/73 test report →</strong></a></p>
+<p style="max-width:74ch">9/9 tests pass in the full build: KPI maths, week-over-week deltas, anomaly detection (3 planted operational events found) and data-quality rules on 90 days of synthetic exports.</p>
+<p class="mono" style="margin-top:16px">Python (stdlib) · CSV pipeline · HTML/CSS/JS</p>
+<p style="margin-top:14px">All six demo systems: <a href="../test-report/"><strong>73/73 test report →</strong></a></p>
 </div></section>
-<div class="cta"><div class="wrap">
-<span class="mono" style="color:var(--signal)">Next step</span>
-<h2 style="margin-top:16px">Still building your weekly report by hand?</h2><p>Tell me which exports you already produce — CRM, ads, spreadsheet. I reply with exact scope and a fixed price in writing. Weekly reporting sits inside my Workflow Automation service.</p>
-<div class="row"><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Workflow Automation from $29 →</a><a class="btn ghost" style="color:var(--paper);border-color:var(--paper)" href="../leaddesk-demo/">Try the LeadDesk demo</a></div>
-</div></div>
-</main>
+<div class="cta"><div class="wrap"><span class="mono" style="color:var(--signal)">Next step</span>
+<h2 style="margin-top:14px">Still building your weekly report by hand?</h2><p>Tell me which exports you already produce — CRM, ads, spreadsheet. I reply with exact scope and a fixed price in writing. Weekly reporting sits inside my Workflow Automation service.</p>
+<div class="row2"><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Workflow Automation from $29 →</a><a class="btn ghost" style="color:var(--paper);border-color:var(--paper)" href="../leaddesk-demo/">Try the LeadDesk demo</a></div>
+</div></div></main>
 <footer><div class="wrap"><span>RAISH ANWAR · AI AUTOMATION DEVELOPER</span><span><a href="https://contra.com/raishanwar">contra.com/raishanwar</a> · <a href="https://github.com/RaishAnwar">github.com/RaishAnwar</a></span></div></footer>
-</body></html>
+<script>
+const DATA={
+ all:{rev:57151,revD:'+6.2%',jobs:77,conv:'43.5%',ticket:812,refund:'8.5%',cpl:96,resp:'38 min',weeks:[48200,50100,49600,52300,51900,54100,53800,57151],
+  alerts:[['red','Houston first-response time rose to 74 min (target 30). 19 leads waited over an hour.'],
+          ['','Dallas refund rate 11.2% vs 8.5% company average — 4 refunds on plumbing jobs.'],
+          ['ok','Austin cost per paid lead fell to $81, best week in the window.']]},
+ austin:{rev:24180,revD:'+9.1%',jobs:33,conv:'47.2%',ticket:845,refund:'6.1%',cpl:81,resp:'24 min',weeks:[19800,20400,20100,21600,21300,22800,22600,24180],
+  alerts:[['ok','Cost per paid lead $81 — best of the three locations.'],['','2 duplicate lead rows quarantined from the export.']]},
+ dallas:{rev:18940,revD:'+2.4%',jobs:26,conv:'41.0%',ticket:798,refund:'11.2%',cpl:104,resp:'41 min',weeks:[17100,17800,17600,18200,18000,18700,18500,18940],
+  alerts:[['red','Refund rate 11.2% — 4 plumbing refunds totalling $2,310.'],['','Meta Ads spend missing for one day; flagged, not estimated.']]},
+ houston:{rev:14031,revD:'+4.8%',jobs:18,conv:'39.6%',ticket:779,refund:'7.9%',cpl:112,resp:'74 min',weeks:[11300,11900,11900,12500,12600,12600,12400,14031],
+  alerts:[['red','First-response time 74 min (target 30) — slowest branch for 3 straight weeks.'],['','One $98,500 fat-finger ticket quarantined from revenue.']]}
+};
+let cur='all';
+const money=n=>'$'+n.toLocaleString('en-US');
+function render(){
+ const d=DATA[cur];
+ document.getElementById('kpis').innerHTML=
+  [['Net revenue',money(d.rev),' <span class="up">'+d.revD+' WoW</span>'],['Jobs completed',d.jobs,''],['Lead → job conversion',d.conv,''],
+   ['Average ticket',money(d.ticket),''],['Refund rate',d.refund,''],['Cost per paid lead',money(d.cpl),''],
+   ['Avg first response',d.resp,''],['Leads this week',Math.round(d.jobs/parseFloat(d.conv)*100),''],['Data errors caught','15 / 15',' itemised']]
+  .map(k=>'<div class="kpi"><b>'+k[1]+'</b><span>'+k[0]+k[2]+'</span></div>').join('');
+ const max=Math.max(...d.weeks);
+ document.getElementById('chart').innerHTML=d.weeks.map((w,i)=>'<div class="bar-row"><span>Week '+(i+1)+'</span><div class="bar"><i class="'+(i===d.weeks.length-1?'ochre':'')+'" style="width:'+Math.round(w/max*100)+'%"></i></div><span>'+money(w)+'</span></div>').join('');
+ document.getElementById('alerts').innerHTML=d.alerts.map(a=>'<div class="alert '+a[0]+'">'+a[1]+'</div>').join('');
+ document.getElementById('summary').textContent='NorthStar weekly summary ('+(cur==='all'?'all locations':cur[0].toUpperCase()+cur.slice(1))+'): net revenue '+money(d.rev)+' ('+d.revD+'), '+d.jobs+' jobs, '+d.conv+' conversion, refund rate '+d.refund+', cost per lead '+money(d.cpl)+', first response '+d.resp+'. Top alert: '+d.alerts[0][1];
+}
+document.querySelectorAll('#locs .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#locs .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');cur=b.dataset.loc;render();});
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('summary').textContent);document.getElementById('copied').textContent='Copied';}catch(e){document.getElementById('copied').textContent='Select & copy manually';}};
+render();
+</script></body></html>

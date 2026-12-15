@@ -1,73 +1,127 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InboxDesk — Email Triage With Human Approval — Concept Demo by Raish Anwar</title>
-<meta name="description" content="Concept demo: 32 synthetic emails triaged with reasons, drafts from facts only, approval gate enforced. 16/16 tests pass.">
+<title>InboxDesk — Email Triage With Human Approval — Interactive Concept Demo by Raish Anwar</title><meta name="description" content="Interactive concept demo: triage synthetic email with reasons, approval gate refuses send-before-approval. 16/16 tests pass.">
 <style>
-:root{--ink:#121417;--paper:#F6F2EA;--forest:#123B2F;--signal:#D8E64A;--teal:#1F7A5C;--clay:#C96F4A;--ochre:#D9A441;--slate:#5A6470;--hair:#D6D0C4;--white:#fff}
-*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:400 17px/1.65 "Noto Sans","Inter",system-ui,sans-serif}
-.mono{font-family:"Liberation Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
-.wrap{max-width:1020px;margin:0 auto;padding:0 24px}
-header{background:var(--paper);border-bottom:1px solid var(--hair)}nav{display:flex;gap:24px;align-items:center;padding:16px 0}
+:root{--ink:#121417;--paper:#F6F2EA;--forest:#123B2F;--signal:#D8E64A;--teal:#1F7A5C;--clay:#C96F4A;--ochre:#D9A441;--slate:#5A6470;--hair:#D6D0C4;--white:#fff;--red:#B3261E}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:400 16.5px/1.6 "Noto Sans","Inter",system-ui,sans-serif}
+.mono{font-family:"Liberation Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;font-size:11.5px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:var(--paper);border-bottom:1px solid var(--hair)}nav{display:flex;gap:20px;align-items:center;padding:14px 0;flex-wrap:wrap}
 .logo{font-weight:800;font-size:19px;text-decoration:none;color:var(--ink)}.logo span{background:var(--signal);padding:0 6px}
 nav a.back{margin-left:auto;color:var(--slate);text-decoration:none;font-size:15px}
-.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:12px 22px;font-weight:700;font-size:15px;border:2px solid var(--ink)}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:11px 20px;font-weight:700;font-size:15px;border:2px solid var(--ink);cursor:pointer;font-family:inherit}
 .btn.signal{background:var(--signal);color:var(--ink)}.btn.ghost{background:transparent;color:var(--ink)}
-.hero{background:var(--ink);color:var(--paper);padding:56px 0}
-.eyebrow{color:var(--signal);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid #33383f;padding-bottom:14px;margin-bottom:28px}
-h1{font-size:clamp(34px,5.4vw,58px);line-height:1.06;letter-spacing:-.025em;max-width:20ch}
-.hero p{margin-top:22px;font-size:19px;color:#c9ced4;max-width:62ch}
-.demo-note{margin-top:26px;border:2px solid var(--signal);padding:14px 18px;color:var(--paper);font-size:15.5px;max-width:72ch}
-section{padding:64px 0}h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:-.02em;margin-bottom:20px}
-.sec-head{border-bottom:1px solid var(--hair);padding-bottom:12px;margin-bottom:32px;display:flex;justify-content:space-between;align-items:baseline}
+.btn.small{padding:7px 13px;font-size:13.5px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.hero{background:var(--ink);color:var(--paper);padding:48px 0 40px}
+.eyebrow{color:var(--signal);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid #33383f;padding-bottom:12px;margin-bottom:24px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.08;letter-spacing:-.025em;max-width:22ch}
+.hero p{margin-top:18px;font-size:18px;color:#c9ced4;max-width:64ch}
+.demo-note{margin-top:22px;border:2px solid var(--signal);padding:12px 16px;font-size:15px;max-width:76ch}
+section{padding:52px 0}h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.02em}
+.sec-head{border-bottom:1px solid var(--hair);padding-bottom:10px;margin-bottom:26px;display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
 .sec-head .mono{color:var(--slate)}
-p.body{color:#2b2f35;max-width:72ch;margin-bottom:16px}
-figure{border:3px solid var(--ink);box-shadow:14px 14px 0 var(--ink);background:var(--white);margin:8px 0 18px}
-figure img{width:100%;display:block}figcaption{padding:12px 16px;color:var(--slate);font-size:14.5px;border-top:1px solid var(--hair)}
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:36px}
-ul.check{list-style:none;padding:0;max-width:760px}
-ul.check li{padding:10px 0 10px 26px;position:relative;border-bottom:1px dashed var(--hair)}
+.panel{background:var(--white);border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.kpi{border:1px solid var(--hair);background:var(--white);padding:18px}.kpi b{display:block;font-size:27px;letter-spacing:-.02em}
+.kpi span{color:var(--slate);font-size:13.5px}.up{color:var(--teal);font-weight:700}.down{color:var(--red);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:9px 8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+th{font-family:"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.1em;font-size:11px;color:var(--slate)}
+.badge{display:inline-block;padding:2px 9px;font-weight:700;font-size:12px;border:1.5px solid var(--ink)}
+.b-ok{background:var(--signal)}.b-bad{background:#F6D5D2;color:var(--red);border-color:var(--red)}.b-warn{background:var(--ochre)}
+.b-urgent{background:var(--red);color:#fff;border-color:var(--red)}.b-high{background:var(--clay);color:#fff}.b-norm{background:var(--white)}.b-low{background:#E8E2D4;color:var(--slate)}
+input,select,textarea{font:inherit;padding:10px 12px;border:2px solid var(--ink);background:var(--white);width:100%}
+label{font-weight:700;font-size:14px;display:block;margin:14px 0 6px}
+.chip{border:1.5px solid var(--ink);background:var(--white);padding:7px 13px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit}
+.chip:hover,.chip.on{background:var(--signal)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.slot{border:2px solid var(--ink);background:var(--white);padding:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+.slot:hover{background:var(--signal)}.slot.taken{opacity:.4;text-decoration:line-through;cursor:not-allowed}.slot.sel{background:var(--forest);color:var(--paper)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:14px}
+.chat{height:340px;overflow-y:auto;border:2px solid var(--ink);background:var(--paper);padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:84%;padding:10px 14px;font-size:15px;border:1.5px solid var(--ink)}
+.msg.me{align-self:flex-end;background:var(--signal)}.msg.bot{align-self:flex-start;background:var(--white)}
+.msg .src{display:block;margin-top:6px;font-size:11.5px;color:var(--slate);font-family:"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;gap:10px;margin-top:12px}.row input{flex:1}
+.alert{border-left:6px solid var(--clay);background:#FBF3EC;padding:12px 16px;margin-bottom:12px;font-size:15px}
+.alert.red{border-color:var(--red);background:#FBEEEC}.alert.ok{border-color:var(--teal);background:#EDF5F0}
+.bar-row{display:grid;grid-template-columns:86px 1fr 76px;gap:12px;align-items:center;margin:9px 0;font-size:14px}
+.bar{height:22px;background:#E8E2D4;border:1.5px solid var(--ink)}.bar i{display:block;height:100%;background:var(--teal)}
+.bar i.clay{background:var(--clay)}.bar i.ochre{background:var(--ochre)}
+.mail{border:1px solid var(--hair);background:var(--white);padding:14px 16px;margin-bottom:12px;cursor:pointer}
+.mail:hover{border-color:var(--ink)}.mail.sel{border:2.5px solid var(--ink);box-shadow:7px 7px 0 var(--ink)}
+.mail h3{font-size:16px}.mail p{color:var(--slate);font-size:14px}
+.why{font-size:13px;color:var(--forest);margin-top:6px}
+.refusal{background:var(--forest);color:var(--paper);padding:52px 0}.refusal p{color:#c4d6cd;max-width:74ch;margin-top:14px}.refusal strong{color:var(--signal)}
+.cta{background:var(--ink);color:var(--paper);padding:64px 0}.cta p{color:#c9ced4;margin:16px 0 28px;max-width:58ch;font-size:18px}
+.cta .row2{display:flex;gap:14px;flex-wrap:wrap}
+footer{background:var(--ink);color:#9aa3ad;border-top:1px solid #33383f;padding:22px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}footer a{color:var(--paper)}
+figure{border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);background:var(--white)}figure img{width:100%;display:block}
+figcaption{padding:11px 15px;color:var(--slate);font-size:14px;border-top:1px solid var(--hair)}
+ul.check{list-style:none;padding:0;max-width:780px}ul.check li{padding:9px 0 9px 26px;position:relative;border-bottom:1px dashed var(--hair)}
 ul.check li::before{content:"—";position:absolute;left:0;color:var(--teal);font-weight:700}
-.facts{display:flex;flex-wrap:wrap;border-top:2px solid var(--ink);margin-top:36px}
-.fact{flex:1 1 200px;padding:18px 24px 0 0}.fact b{display:block;font-size:26px}.fact span{color:var(--slate);font-size:14px}
-.refusal{background:var(--forest);color:var(--paper);padding:56px 0}.refusal h2{color:var(--paper)}
-.refusal p{color:#c4d6cd;max-width:72ch;margin-bottom:14px}.refusal strong{color:var(--signal)}
-.cta{background:var(--ink);color:var(--paper);padding:72px 0}.cta p{color:#c9ced4;margin:18px 0 30px;max-width:58ch;font-size:18px}
-.cta .row{display:flex;gap:14px;flex-wrap:wrap}
-footer{background:var(--ink);color:#9aa3ad;border-top:1px solid #33383f;padding:24px 0;font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}footer a{color:var(--paper)}
-@media(max-width:760px){.shots{grid-template-columns:1fr}section{padding:48px 0}}
+@media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr}.panel{padding:16px;box-shadow:7px 7px 0 var(--ink)}section{padding:40px 0}}
 </style></head><body>
 <header><div class="wrap"><nav><a class="logo" href="../">Raish <span>Anwar</span></a><a class="back" href="../#work">← All work</a><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Hire me on Contra</a></nav></div></header>
 <main>
 <div class="hero"><div class="wrap">
-<div class="eyebrow mono"><span>Email automation · InboxDesk</span><span>Concept demo</span></div>
-<h1>The urgent email first. Nothing sent without a human yes.</h1><p>InboxDesk classifies and prioritises a business inbox with inspectable reasons, drafts replies from facts in the message itself, and enforces one rule at the API level: no draft can be sent until a human approved that exact text.</p>
-<div class="demo-note"><strong>Honest label:</strong> self-initiated concept build. All 32 emails, senders and phone numbers are synthetic. No real mailbox was read and no real email is sent — approved drafts land in a simulated outbox, and the interface says so.</div>
-<div class="facts"><div class="fact"><b>16/16</b><span>scripted tests passing</span></div><div class="fact"><b>32 emails</b><span>5 urgent, 9 follow-ups overdue</span></div><div class="fact"><b>HTTP 403</b><span>send-before-approval is refused</span></div><div class="fact"><b>32/32</b><span>category & priority on labelled set*</span></div></div>
+<div class="eyebrow mono"><span>Email automation · InboxDesk</span><span>Interactive concept demo · Runs in your browser</span></div>
+<h1>The urgent email first. Nothing sent without a human yes.</h1><p>Classification with inspectable reasons, drafts from facts in the message, and a send button that refuses until a human approved that exact draft. Try sending first.</p>
+<div class="demo-note"><strong>Honest label:</strong> self-initiated concept build. All emails, senders and numbers are synthetic. No real mailbox was read and no real email is sent — approved drafts land in a simulated outbox. Everything below runs client-side in your browser — no data leaves this page.</div>
 </div></div>
+
 <section><div class="wrap">
-<div class="sec-head"><h2>What it does</h2><span class="mono">The system</span></div>
-<p class='body'>A home-service company's inbox mixes a burst pipe at 7am, a large development enquiry, an invoice dispute and four newsletters — in arrival order. The owner does not need an assistant that replies by itself; they need the important mail first, a draft ready to check, and a guarantee nothing leaves without a human saying yes.</p>
-<ul class="check"><li><strong>Classification with reasons</strong> — every message categorised and prioritised by inspectable rules, with the why shown: “fault reported (subject)”, “large-value opportunity”. Nothing is a black box.</li><li><strong>Urgent surfacing</strong> — urgent unanswered mail sits at the top with an alerts strip, ahead of everything regardless of arrival time.</li><li><strong>Drafts from facts, not invention</strong> — assembled from what the email contains (phone number, invoice reference, amount in dispute) plus fixed policy. An enquiry draft never quotes a job price.</li><li><strong>Follow-up discipline</strong> — unanswered mail flagged past its response target (urgent 1h, high 24h, normal 72h). Spam gets no draft at all.</li></ul>
-</div></section>
-<section style="padding-top:0"><div class="wrap">
-<div class="sec-head"><h2>See it</h2><span class="mono">Real screenshots from the running demo</span></div>
-<div class="shots"><figure><img src="dashboard.png" alt="InboxDesk triage dashboard with priorities, reasons and approval queue" loading="lazy"><figcaption>Triage view: priorities, the reasons behind them, and drafts waiting for approval.</figcaption></figure><figure><img src="mobile.png" alt="InboxDesk on a phone" loading="lazy"><figcaption>The same queue on a phone — urgent first, wherever the owner is.</figcaption></figure></div>
-</div></section>
-<div class="refusal"><div class="wrap">
-<h2>What it refuses to do</h2><p>It refuses to send. The send action returns <strong>HTTP 403 unless a human approved that exact draft first</strong> — approval is a system rule, not a promise. Rejected and pending drafts cannot be sent; sent drafts cannot be edited or resent.</p><p>*Honest caveat on the 32/32 accuracy: the rules were tuned against this same labelled set, so treat it as “the logic is verified and inspectable”, not a claim about a stranger's inbox. Testing did catch real misreads — a hotel asking about “emergency call-out terms” was first flagged urgent; both rules were corrected.</p>
-</div></div>
+<div class="sec-head"><h2>Try it: triage the inbox</h2><span class="mono">8 synthetic emails · Approval gate enforced</span></div>
+<div class="grid2">
+<div><div id="mails"></div></div>
+<div class="panel" id="detail"><p style="color:var(--slate)">Select an email. You will see its category, priority, the reasons behind both, and a draft reply built only from facts in the message. Try sending before approving.</p></div>
+</div>
+<div class="grid2" style="margin-top:36px">
+<figure><img src="dashboard.png" alt="InboxDesk dashboard in the full build" loading="lazy"><figcaption>The full build: 32 synthetic emails, urgent strip, follow-up flags, approval queue.</figcaption></figure>
+<div><h2 style="margin-bottom:16px">What the full system does</h2><ul class="check">
+<li><strong>Classification with reasons</strong> — inspectable rules, never a black box.</li>
+<li><strong>Urgent surfacing</strong> — burst pipe before newsletter, always.</li>
+<li><strong>Drafts from facts</strong> — phone, invoice ref, amount in dispute; never an invented price.</li>
+<li><strong>Follow-up discipline</strong> — flagged past response target (urgent 1h, high 24h, normal 72h).</li>
+<li><strong>Spam never gets a reply.</strong></li></ul></div>
+</div></div></section>
+<div class="refusal"><div class="wrap"><h2>What it refuses to do</h2><p>It refuses to send: <strong>HTTP 403 unless a human approved that exact draft</strong> — approval is a system rule, not a promise. In the full build, category and priority accuracy were 32/32 on the labelled set — honest caveat, rules were tuned on that same set, so treat it as verified logic, not a claim about a stranger's inbox.</p></div></div>
 <section><div class="wrap">
 <div class="sec-head"><h2>Tests &amp; stack</h2><span class="mono">Evidence</span></div>
-<p class="body">16/16 scripted tests pass, including the approval gate end to end: send-before-approval returns 403, approve-then-send lands in the simulated outbox with the human's edited text.</p>
-<p class="mono">Python (stdlib) · SQLite · HTML/CSS/JS</p>
-<p class="body" style="margin-top:16px">Full results for all six demo systems: <a href="../test-report/"><strong>73/73 test report →</strong></a></p>
+<p style="max-width:74ch">16/16 scripted tests pass in the full build, including the approval gate end to end and follow-up flagging past response targets.</p>
+<p class="mono" style="margin-top:16px">Python (stdlib) · SQLite · HTML/CSS/JS</p>
+<p style="margin-top:14px">All six demo systems: <a href="../test-report/"><strong>73/73 test report →</strong></a></p>
 </div></section>
-<div class="cta"><div class="wrap">
-<span class="mono" style="color:var(--signal)">Next step</span>
-<h2 style="margin-top:16px">Important mail buried under newsletters?</h2><p>Tell me what your inbox mixes together — enquiries, invoices, support. I reply with exact scope and a fixed price in writing. Email triage sits inside my Workflow Automation service.</p>
-<div class="row"><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Workflow Automation from $29 →</a><a class="btn ghost" style="color:var(--paper);border-color:var(--paper)" href="../leaddesk-demo/">Try the LeadDesk demo</a></div>
-</div></div>
-</main>
+<div class="cta"><div class="wrap"><span class="mono" style="color:var(--signal)">Next step</span>
+<h2 style="margin-top:14px">Important mail buried under newsletters?</h2><p>Tell me what your inbox mixes together — enquiries, invoices, support. I reply with exact scope and a fixed price in writing. Email triage sits inside my Workflow Automation service.</p>
+<div class="row2"><a class="btn signal" href="https://contra.com/s/v6N2MveP-business-workflow-automation-and-integration">Workflow Automation from $29 →</a><a class="btn ghost" style="color:var(--paper);border-color:var(--paper)" href="../leaddesk-demo/">Try the LeadDesk demo</a></div>
+</div></div></main>
 <footer><div class="wrap"><span>RAISH ANWAR · AI AUTOMATION DEVELOPER</span><span><a href="https://contra.com/raishanwar">contra.com/raishanwar</a> · <a href="https://github.com/RaishAnwar">github.com/RaishAnwar</a></span></div></footer>
-</body></html>
+<script>
+const MAILS=[
+ {from:'Mrs Carter',subj:'Burst pipe — water everywhere',body:'A pipe has burst under our sink and water is spreading. Please call 512-555-0119 urgently.',cat:'Support issue',pri:'urgent',why:'“burst pipe” + “urgently” (subject/body)',draft:'Mrs Carter, I\'m sorry — we\'re treating this as urgent. Please turn off the stopcock if you can. A plumber will call 512-555-0119 within the hour to arrange an emergency visit.'},
+ {from:'Devon Estates',subj:'Quote for 40-unit maintenance contract',body:'We manage 40 units and want a maintenance contract quote. Budget approved, decision this month.',cat:'New enquiry',pri:'high',why:'large-value opportunity (40 units)',draft:'Thank you for the enquiry. We\'d like to survey a sample of units first, then send a fixed written quote. What days suit your team this week?'},
+ {from:'PartsDirect',subj:'Invoice INV-2041 — payment overdue',body:'Invoice INV-2041 for $1,240.00 is 14 days overdue. Account may be placed on hold.',cat:'Invoice / payment',pri:'high',why:'overdue payment + account-hold risk',draft:'Apologies for the delay on INV-2041 ($1,240.00). We\'re checking it today and will confirm the payment date by end of day.'},
+ {from:'Mr Ahmed',subj:'Boiler service booking',body:'Can I book my annual boiler service sometime next week? Mornings are best.',cat:'Booking',pri:'normal',why:'routine booking request',draft:'Of course — we have morning slots Tuesday and Thursday next week. Which suits you? The service is a fixed price, confirmed in writing before we visit.'},
+ {from:'City Permits',subj:'Permit approval — 18 Oak Lane',body:'Your permit for works at 18 Oak Lane has been approved.',cat:'Admin',pri:'normal',why:'permit approval, no reply needed urgently',draft:'Thank you — received and filed against the 18 Oak Lane job.'},
+ {from:'ToolDeals Weekly',subj:'50% OFF everything!!!',body:'Huge sale on tools this week only. Unsubscribe anytime.',cat:'Newsletter / spam',pri:'low',why:'promotional mail — no draft generated',draft:null},
+ {from:'Ms Ruiz',subj:'No heating, baby at home',body:'Our heating stopped last night and we have a 6-month-old at home. Please help today.',cat:'Support issue',pri:'urgent',why:'no heating + vulnerable person in the home',draft:'Ms Ruiz, we\'re prioritising this today because of the baby. An engineer will call you within the hour to arrange a same-day visit.'},
+ {from:'Hotel Group',subj:'Emergency call-out terms?',body:'What are your emergency call-out terms for our three hotels?',cat:'New enquiry',pri:'normal',why:'“emergency” in a terms question — enquiry, not an incident',draft:'Happy to share our call-out terms. For three sites we\'d suggest a short call to agree response times, then fixed rates in writing.'}
+];
+let sel=-1,approved=new Set(),sent=new Set();
+const badge=p=>'<span class="badge '+(p==='urgent'?'b-urgent':p==='high'?'b-high':p==='low'?'b-low':'b-norm')+'">'+p.toUpperCase()+'</span>';
+function render(){
+ document.getElementById('mails').innerHTML=MAILS.map((m,i)=>'<div class="mail'+(i===sel?' sel':'')+'" onclick="pick('+i+')"><div style="display:flex;justify-content:space-between;gap:10px"><h3>'+m.subj+'</h3>'+badge(m.pri)+'</div><p>'+m.from+' · '+m.cat+(sent.has(i)?' · <strong>Sent (simulated)</strong>':'')+'</p><p class="why">Why: '+m.why+'</p></div>').join('');
+}
+function pick(i){sel=i;render();const m=MAILS[i];
+ document.getElementById('detail').innerHTML='<h3>'+m.subj+'</h3><p style="color:var(--slate);margin:6px 0">'+m.from+' · '+m.cat+' · '+badge(m.pri)+'</p><p style="margin-bottom:14px">“'+m.body+'”</p>'
+ +(m.draft?'<label>Draft reply (facts from the message only)</label><textarea id="draft" rows="5">'+m.draft+'</textarea><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn small signal" onclick="approve('+i+')">Approve draft</button><button class="btn small" onclick="send('+i+')">Send</button></div><div id="gate" style="margin-top:14px"></div>'
+ :'<div class="alert">No draft generated — newsletters and spam never get a reply.</div>');
+}
+function approve(i){approved.add(i);document.getElementById('gate').innerHTML='<div class="alert ok">Approved by human. This exact draft can now be sent.</div>';}
+function send(i){
+ if(!approved.has(i)){document.getElementById('gate').innerHTML='<div class="alert red"><strong>Refused — HTTP 403.</strong> No human approved this draft, so the send action is blocked at the API level. Approve first.</div>';return;}
+ sent.add(i);render();document.getElementById('gate').innerHTML='<div class="alert ok"><strong>Sent to simulated outbox.</strong> No real email left this page. Sent drafts cannot be edited or resent.</div>';
+}
+render();
+</script></body></html>

@@ -1,73 +1,128 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Solace — Booking & Reminders Across Timezones — Concept Demo by Raish Anwar</title>
-<meta name="description" content="Concept demo: timezone-aware booking, database-level double-booking prevention, DST handling. 11/11 tests pass.">
+<title>Solace — Booking & Reminders Across Timezones — Interactive Concept Demo by Raish Anwar</title><meta name="description" content="Interactive concept demo: book a timezone-aware slot, double-booking refused, reminder ladder simulated. 11/11 tests pass.">
 <style>
-:root{--ink:#121417;--paper:#F6F2EA;--forest:#123B2F;--signal:#D8E64A;--teal:#1F7A5C;--clay:#C96F4A;--ochre:#D9A441;--slate:#5A6470;--hair:#D6D0C4;--white:#fff}
-*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:400 17px/1.65 "Noto Sans","Inter",system-ui,sans-serif}
-.mono{font-family:"Liberation Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
-.wrap{max-width:1020px;margin:0 auto;padding:0 24px}
-header{background:var(--paper);border-bottom:1px solid var(--hair)}nav{display:flex;gap:24px;align-items:center;padding:16px 0}
+:root{--ink:#121417;--paper:#F6F2EA;--forest:#123B2F;--signal:#D8E64A;--teal:#1F7A5C;--clay:#C96F4A;--ochre:#D9A441;--slate:#5A6470;--hair:#D6D0C4;--white:#fff;--red:#B3261E}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:400 16.5px/1.6 "Noto Sans","Inter",system-ui,sans-serif}
+.mono{font-family:"Liberation Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;font-size:11.5px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:var(--paper);border-bottom:1px solid var(--hair)}nav{display:flex;gap:20px;align-items:center;padding:14px 0;flex-wrap:wrap}
 .logo{font-weight:800;font-size:19px;text-decoration:none;color:var(--ink)}.logo span{background:var(--signal);padding:0 6px}
 nav a.back{margin-left:auto;color:var(--slate);text-decoration:none;font-size:15px}
-.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:12px 22px;font-weight:700;font-size:15px;border:2px solid var(--ink)}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:11px 20px;font-weight:700;font-size:15px;border:2px solid var(--ink);cursor:pointer;font-family:inherit}
 .btn.signal{background:var(--signal);color:var(--ink)}.btn.ghost{background:transparent;color:var(--ink)}
-.hero{background:var(--ink);color:var(--paper);padding:56px 0}
-.eyebrow{color:var(--signal);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid #33383f;padding-bottom:14px;margin-bottom:28px}
-h1{font-size:clamp(34px,5.4vw,58px);line-height:1.06;letter-spacing:-.025em;max-width:20ch}
-.hero p{margin-top:22px;font-size:19px;color:#c9ced4;max-width:62ch}
-.demo-note{margin-top:26px;border:2px solid var(--signal);padding:14px 18px;color:var(--paper);font-size:15.5px;max-width:72ch}
-section{padding:64px 0}h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:-.02em;margin-bottom:20px}
-.sec-head{border-bottom:1px solid var(--hair);padding-bottom:12px;margin-bottom:32px;display:flex;justify-content:space-between;align-items:baseline}
+.btn.small{padding:7px 13px;font-size:13.5px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.hero{background:var(--ink);color:var(--paper);padding:48px 0 40px}
+.eyebrow{color:var(--signal);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid #33383f;padding-bottom:12px;margin-bottom:24px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.08;letter-spacing:-.025em;max-width:22ch}
+.hero p{margin-top:18px;font-size:18px;color:#c9ced4;max-width:64ch}
+.demo-note{margin-top:22px;border:2px solid var(--signal);padding:12px 16px;font-size:15px;max-width:76ch}
+section{padding:52px 0}h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.02em}
+.sec-head{border-bottom:1px solid var(--hair);padding-bottom:10px;margin-bottom:26px;display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
 .sec-head .mono{color:var(--slate)}
-p.body{color:#2b2f35;max-width:72ch;margin-bottom:16px}
-figure{border:3px solid var(--ink);box-shadow:14px 14px 0 var(--ink);background:var(--white);margin:8px 0 18px}
-figure img{width:100%;display:block}figcaption{padding:12px 16px;color:var(--slate);font-size:14.5px;border-top:1px solid var(--hair)}
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:36px}
-ul.check{list-style:none;padding:0;max-width:760px}
-ul.check li{padding:10px 0 10px 26px;position:relative;border-bottom:1px dashed var(--hair)}
+.panel{background:var(--white);border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.kpi{border:1px solid var(--hair);background:var(--white);padding:18px}.kpi b{display:block;font-size:27px;letter-spacing:-.02em}
+.kpi span{color:var(--slate);font-size:13.5px}.up{color:var(--teal);font-weight:700}.down{color:var(--red);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:9px 8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+th{font-family:"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.1em;font-size:11px;color:var(--slate)}
+.badge{display:inline-block;padding:2px 9px;font-weight:700;font-size:12px;border:1.5px solid var(--ink)}
+.b-ok{background:var(--signal)}.b-bad{background:#F6D5D2;color:var(--red);border-color:var(--red)}.b-warn{background:var(--ochre)}
+.b-urgent{background:var(--red);color:#fff;border-color:var(--red)}.b-high{background:var(--clay);color:#fff}.b-norm{background:var(--white)}.b-low{background:#E8E2D4;color:var(--slate)}
+input,select,textarea{font:inherit;padding:10px 12px;border:2px solid var(--ink);background:var(--white);width:100%}
+label{font-weight:700;font-size:14px;display:block;margin:14px 0 6px}
+.chip{border:1.5px solid var(--ink);background:var(--white);padding:7px 13px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit}
+.chip:hover,.chip.on{background:var(--signal)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.slot{border:2px solid var(--ink);background:var(--white);padding:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+.slot:hover{background:var(--signal)}.slot.taken{opacity:.4;text-decoration:line-through;cursor:not-allowed}.slot.sel{background:var(--forest);color:var(--paper)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:14px}
+.chat{height:340px;overflow-y:auto;border:2px solid var(--ink);background:var(--paper);padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:84%;padding:10px 14px;font-size:15px;border:1.5px solid var(--ink)}
+.msg.me{align-self:flex-end;background:var(--signal)}.msg.bot{align-self:flex-start;background:var(--white)}
+.msg .src{display:block;margin-top:6px;font-size:11.5px;color:var(--slate);font-family:"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;gap:10px;margin-top:12px}.row input{flex:1}
+.alert{border-left:6px solid var(--clay);background:#FBF3EC;padding:12px 16px;margin-bottom:12px;font-size:15px}
+.alert.red{border-color:var(--red);background:#FBEEEC}.alert.ok{border-color:var(--teal);background:#EDF5F0}
+.bar-row{display:grid;grid-template-columns:86px 1fr 76px;gap:12px;align-items:center;margin:9px 0;font-size:14px}
+.bar{height:22px;background:#E8E2D4;border:1.5px solid var(--ink)}.bar i{display:block;height:100%;background:var(--teal)}
+.bar i.clay{background:var(--clay)}.bar i.ochre{background:var(--ochre)}
+.mail{border:1px solid var(--hair);background:var(--white);padding:14px 16px;margin-bottom:12px;cursor:pointer}
+.mail:hover{border-color:var(--ink)}.mail.sel{border:2.5px solid var(--ink);box-shadow:7px 7px 0 var(--ink)}
+.mail h3{font-size:16px}.mail p{color:var(--slate);font-size:14px}
+.why{font-size:13px;color:var(--forest);margin-top:6px}
+.refusal{background:var(--forest);color:var(--paper);padding:52px 0}.refusal p{color:#c4d6cd;max-width:74ch;margin-top:14px}.refusal strong{color:var(--signal)}
+.cta{background:var(--ink);color:var(--paper);padding:64px 0}.cta p{color:#c9ced4;margin:16px 0 28px;max-width:58ch;font-size:18px}
+.cta .row2{display:flex;gap:14px;flex-wrap:wrap}
+footer{background:var(--ink);color:#9aa3ad;border-top:1px solid #33383f;padding:22px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}footer a{color:var(--paper)}
+figure{border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);background:var(--white)}figure img{width:100%;display:block}
+figcaption{padding:11px 15px;color:var(--slate);font-size:14px;border-top:1px solid var(--hair)}
+ul.check{list-style:none;padding:0;max-width:780px}ul.check li{padding:9px 0 9px 26px;position:relative;border-bottom:1px dashed var(--hair)}
 ul.check li::before{content:"—";position:absolute;left:0;color:var(--teal);font-weight:700}
-.facts{display:flex;flex-wrap:wrap;border-top:2px solid var(--ink);margin-top:36px}
-.fact{flex:1 1 200px;padding:18px 24px 0 0}.fact b{display:block;font-size:26px}.fact span{color:var(--slate);font-size:14px}
-.refusal{background:var(--forest);color:var(--paper);padding:56px 0}.refusal h2{color:var(--paper)}
-.refusal p{color:#c4d6cd;max-width:72ch;margin-bottom:14px}.refusal strong{color:var(--signal)}
-.cta{background:var(--ink);color:var(--paper);padding:72px 0}.cta p{color:#c9ced4;margin:18px 0 30px;max-width:58ch;font-size:18px}
-.cta .row{display:flex;gap:14px;flex-wrap:wrap}
-footer{background:var(--ink);color:#9aa3ad;border-top:1px solid #33383f;padding:24px 0;font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}footer a{color:var(--paper)}
-@media(max-width:760px){.shots{grid-template-columns:1fr}section{padding:48px 0}}
+@media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr}.panel{padding:16px;box-shadow:7px 7px 0 var(--ink)}section{padding:40px 0}}
 </style></head><body>
 <header><div class="wrap"><nav><a class="logo" href="../">Raish <span>Anwar</span></a><a class="back" href="../#work">← All work</a><a class="btn signal" href="https://contra.com/s/QmFrZNPU-ai-lead-capture-and-appointment-booking-automation">Hire me on Contra</a></nav></div></header>
 <main>
 <div class="hero"><div class="wrap">
-<div class="eyebrow mono"><span>Booking & reminders · Solace</span><span>Concept demo</span></div>
-<h1>Booking that shows every client their own timezone — and never double-books.</h1><p>Solace is an appointment booking and reminder system for a fictional two-location med spa: slots in the client's timezone first, double-booking blocked at database level, reminders that quote the right local time, and a waitlist that refills cancelled slots by itself.</p>
-<div class="demo-note"><strong>Honest label:</strong> self-initiated concept build. Solace Med Spa, its clients and phone numbers are invented sample data. Calendar and SMS reminders are simulated — no real messages are sent and no client results are claimed.</div>
-<div class="facts"><div class="fact"><b>11/11</b><span>scripted tests passing</span></div><div class="fact"><b>2 timezones</b><span>Austin & Denver, DST-safe</span></div><div class="fact"><b>24h + 2h</b><span>reminder ladder</span></div><div class="fact"><b>0</b><span>double-bookings possible by design</span></div></div>
+<div class="eyebrow mono"><span>Booking & reminders · Solace</span><span>Interactive concept demo · Runs in your browser</span></div>
+<h1>Booking in the client's timezone. Never double-booked.</h1><p>Slots shown in the client's timezone first, double-booking blocked at database level, reminders quoting the right local time, waitlist refilling cancelled slots. Book a slot below.</p>
+<div class="demo-note"><strong>Honest label:</strong> self-initiated concept build. Solace Med Spa, its clients and bookings are invented sample data. Calendar and SMS reminders are simulated — no real messages are sent and no client results are claimed. Everything below runs client-side in your browser — no data leaves this page.</div>
 </div></div>
+
 <section><div class="wrap">
-<div class="sec-head"><h2>What it does</h2><span class="mono">The system</span></div>
-<p class='body'>A front desk taking 20+ appointments a week loses money three ways: evening enquiries wait until morning, staff burn hours on reschedule phone tag, and no-shows leave paid slots empty. A booking link bolted onto a calendar still double-books when two clients tap the same slot — and reminders quote clinic time to clients in other timezones.</p>
-<ul class="check"><li><strong>Booking flow</strong> — treatment → location → date → slot, every slot shown in the client's timezone first and clinic time second.</li><li><strong>Double-booking prevention at database level</strong> — one confirmed booking per practitioner per start time, enforced by the database itself, not just the app code.</li><li><strong>Timezone &amp; DST handling</strong> — spring-forward times that never occur are rejected in plain English; ambiguous fall-back times are detected explicitly.</li><li><strong>Reminder engine</strong> — 24-hour and 2-hour reminders quoting the client's timezone, with self-service reschedule/cancel. Reminders for cancelled bookings are voided, never sent stale.</li><li><strong>Waitlist promotion</strong> — a freed slot automatically books and notifies the first matching waitlisted client.</li></ul>
-</div></section>
-<section style="padding-top:0"><div class="wrap">
-<div class="sec-head"><h2>See it</h2><span class="mono">Real screenshots from the running demo</span></div>
-<div class="shots"><figure><img src="booking-desktop.png" alt="Solace booking interface with timezone-aware slots" loading="lazy"><figcaption>A London client sees 6:00 PM GMT; the Denver clinic sees 11:00 AM MST — the same instant, both correct.</figcaption></figure><figure><img src="booking-mobile.png" alt="Solace booking flow on a phone" loading="lazy"><figcaption>The booking flow on a phone, where most after-hours enquiries actually happen.</figcaption></figure></div>
-</div></section>
-<div class="refusal"><div class="wrap">
-<h2>What it refuses to do</h2><p>It refuses the second booking. Two clients racing for the same slot cannot both win — the database rejects one, even if the application code is bypassed. It also refuses impossible times: <strong>2:30 AM on the spring-forward day does not exist</strong>, so Solace says so instead of silently landing an hour off.</p><p>Testing caught a real bug during the build — reminders for already-completed appointments were being dispatched in the seed data. Fixed by voiding reminders when an outcome is marked, then re-verified.</p>
-</div></div>
+<div class="sec-head"><h2>Try it: book a slot</h2><span class="mono">Simulated booking · Nothing is sent</span></div>
+<div class="grid2">
+<div class="panel">
+<label>Treatment</label>
+<select id="treat"><option>HydraFacial — $189</option><option>Signature Facial — $120</option><option>Chemical Peel — $150</option><option>Consultation — $75</option></select>
+<label>Location</label>
+<select id="loc"><option value="denver">Denver clinic (America/Denver)</option><option value="austin">Austin clinic (America/Chicago)</option></select>
+<label>Show times in</label>
+<select id="tz"><option value="clinic">Clinic time</option><option value="london">London (GMT)</option><option value="kolkata">Kolkata (IST)</option><option value="nyc">New York (ET)</option></select>
+<label>Your first name</label><input id="name" placeholder="e.g. Maya">
+<p class="mono" style="color:var(--slate);margin-top:16px">Tomorrow · Practitioner: Dr. Lee · Crossed-out slots are taken</p>
+<div class="slots" id="slots"></div>
+</div>
+<div>
+<div id="result"><div class="alert">Pick a slot on the left. Book it, then try booking the same slot again — the second attempt is refused, exactly like the database rule in the full build.</div></div>
+<div class="panel" style="margin-top:20px"><h3 style="margin-bottom:12px">Reminder ladder (simulated)</h3><div id="reminders"><p style="color:var(--slate)">Reminders appear here after a booking — 24h and 2h before, quoted in your chosen timezone. No real SMS is sent.</p></div></div>
+<figure style="margin-top:28px"><img src="booking-desktop.png" alt="Solace booking interface in the full build" loading="lazy"><figcaption>The full build: timezone-aware slots, waitlist, owner view with no-show rate.</figcaption></figure>
+</div></div></div></section>
+<div class="refusal"><div class="wrap"><h2>What it refuses to do</h2><p>It refuses the second booking — two clients racing for one slot cannot both win, even if app code is bypassed. It also refuses impossible times: <strong>2:30 AM on the spring-forward day does not exist</strong>, so the full build rejects it in plain English instead of landing an hour off. Testing caught reminders being dispatched for completed appointments; fixed by voiding reminders when an outcome is marked.</p></div></div>
 <section><div class="wrap">
 <div class="sec-head"><h2>Tests &amp; stack</h2><span class="mono">Evidence</span></div>
-<p class="body">11/11 tests pass: double-booking blocked, timezone conversion in winter and summer, DST gap rejected, reminder send-times exactly start−24h and start−2h, waitlist promotion on cancellation and reschedule, past bookings rejected.</p>
-<p class="mono">Python (stdlib) · SQLite · zoneinfo · HTML/CSS/JS</p>
-<p class="body" style="margin-top:16px">Full results for all six demo systems: <a href="../test-report/"><strong>73/73 test report →</strong></a></p>
+<p style="max-width:74ch">11/11 tests pass in the full build: double-booking blocked, timezone conversion winter/summer, DST gap rejected, fall-back ambiguity detected, reminder times exactly start−24h and start−2h, waitlist promotion, past bookings rejected.</p>
+<p class="mono" style="margin-top:16px">Python (stdlib) · SQLite · zoneinfo · HTML/CSS/JS</p>
+<p style="margin-top:14px">All six demo systems: <a href="../test-report/"><strong>73/73 test report →</strong></a></p>
 </div></section>
-<div class="cta"><div class="wrap">
-<span class="mono" style="color:var(--signal)">Next step</span>
-<h2 style="margin-top:16px">Losing bookings after hours?</h2><p>Lead capture with staff confirmation starts at $49; live calendar booking with confirmations and reminders starts at $149. Fixed price in writing before work starts.</p>
-<div class="row"><a class="btn signal" href="https://contra.com/s/QmFrZNPU-ai-lead-capture-and-appointment-booking-automation">Lead Capture & Booking from $49 →</a><a class="btn ghost" style="color:var(--paper);border-color:var(--paper)" href="../leaddesk-demo/">Try the LeadDesk demo</a></div>
-</div></div>
-</main>
+<div class="cta"><div class="wrap"><span class="mono" style="color:var(--signal)">Next step</span>
+<h2 style="margin-top:14px">Losing bookings after hours?</h2><p>Lead capture with staff confirmation starts at $49; live calendar booking with confirmations and reminders starts at $149. Fixed price in writing before work starts.</p>
+<div class="row2"><a class="btn signal" href="https://contra.com/s/QmFrZNPU-ai-lead-capture-and-appointment-booking-automation">Lead Capture & Booking from $49 →</a><a class="btn ghost" style="color:var(--paper);border-color:var(--paper)" href="../leaddesk-demo/">Try the LeadDesk demo</a></div>
+</div></div></main>
 <footer><div class="wrap"><span>RAISH ANWAR · AI AUTOMATION DEVELOPER</span><span><a href="https://contra.com/raishanwar">contra.com/raishanwar</a> · <a href="https://github.com/RaishAnwar">github.com/RaishAnwar</a></span></div></footer>
-</body></html>
+<script>
+const BASE_SLOTS=[9,10,11,13,14,15,16]; // clinic local hours, 12 = lunch buffer
+const taken=new Set([10,15]); let booked=null;
+const OFFSET={denver:{clinic:-7,london:0,kolkata:5.5,nyc:-5,label:'MST'},austin:{clinic:-6,london:0,kolkata:5.5,nyc:-5,label:'CST'}};
+function fmt(h){const hh=Math.floor(h),mm=Math.round((h-hh)*60);const ap=hh>=12?'PM':'AM';const h12=((hh+11)%12)+1;return h12+':'+String(mm).padStart(2,'0')+' '+ap;}
+function render(){
+ const loc=document.getElementById('loc').value,tz=document.getElementById('tz').value,o=OFFSET[loc];
+ const diff=tz==='clinic'?0:(o[tz]-o.clinic);
+ document.getElementById('slots').innerHTML=BASE_SLOTS.map(h=>{
+  const isTaken=taken.has(h)||booked===h;
+  return '<button class="slot'+(isTaken?' taken':'')+(booked===h?' sel':'')+'" data-h="'+h+'" '+(isTaken&&booked!==h?'disabled':'')+'>'+fmt(h+diff)+(tz==='clinic'?' '+o.label:'')+(booked===h?' ✓':'')+'</button>';}).join('');
+ document.querySelectorAll('.slot').forEach(b=>b.onclick=()=>book(+b.dataset.h));
+}
+function book(h){
+ const name=document.getElementById('name').value.trim()||'Guest';
+ const treat=document.getElementById('treat').value,loc=document.getElementById('loc').value,tz=document.getElementById('tz').value,o=OFFSET[loc];
+ const diff=tz==='clinic'?0:(o[tz]-o.clinic);
+ if(booked===h){document.getElementById('result').innerHTML='<div class="alert red"><strong>Refused.</strong> That slot is already booked — one confirmed booking per practitioner per time, enforced by the database in the full build. Pick another slot.</div>';return;}
+ booked=h;render();
+ document.getElementById('result').innerHTML='<div class="alert ok"><strong>Booked (simulated).</strong> '+name+', '+treat.split(' —')[0]+' tomorrow at '+fmt(h+diff)+' your selected time ('+fmt(h)+' '+o.label+' clinic time), '+(loc==='denver'?'Denver':'Austin')+'. Try tapping the same slot again.</div>';
+ document.getElementById('reminders').innerHTML='<div class="alert">24h before: “Reminder: '+treat.split(' —')[0]+' tomorrow '+fmt(h+diff)+'. Reply R to reschedule.”</div><div class="alert">2h before: “See you at '+fmt(h+diff)+' today.”</div><p style="color:var(--slate);font-size:14px">Simulated outbox — no real SMS sent. Cancelled bookings void their reminders.</p>';
+}
+['loc','tz','treat'].forEach(id=>document.getElementById(id).onchange=render);
+render();
+</script></body></html>
