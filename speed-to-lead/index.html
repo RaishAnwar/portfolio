@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speed-to-Lead Automation Demo — Raish Anwar (fictional, interactive)</title>
+<meta name="description" content="Interactive fictional demo by Raish Anwar: instant lead acknowledgement, dedupe, pipeline stages, Day 0/1/3 follow-ups that stop on reply, simulated missed-call text-back. No real messages sent.">
+<style>
+:root{--ink:#121417;--paper:#F6F2EA;--forest:#123B2F;--chart:#D8E64A;--teal:#1F7A5C;--slate:#5A6470;--hair:#D6D0C4;--white:#fff}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:400 16.5px/1.6 "Inter",system-ui,sans-serif}
+.mono{font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;font-size:11.5px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+header{background:var(--ink);color:var(--paper);padding:18px 0}header .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:19px}.logo span{background:var(--chart);color:var(--ink);padding:0 6px}
+.hero{background:var(--forest);color:var(--paper);padding:56px 0 48px}
+.eyebrow{color:var(--chart);border-bottom:1px solid #2a5546;padding-bottom:12px;margin-bottom:26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+h1{font-size:clamp(36px,5.6vw,64px);line-height:1.05;letter-spacing:-.025em;max-width:16ch}h1 em{color:var(--chart);font-style:normal}
+.lede{margin:22px 0 0;font-size:19px;color:#c4d6cd;max-width:62ch}
+.honest{background:var(--chart);color:var(--ink);padding:16px 20px;margin-top:30px;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);max-width:860px}
+.honest b{text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+section{padding:56px 0}.grid{display:grid;grid-template-columns:380px 1fr;gap:36px;align-items:start}
+h2{font-size:30px;letter-spacing:-.02em;margin-bottom:6px}.sub{color:var(--slate);margin-bottom:22px}
+.panel{background:var(--white);border:1px solid var(--hair);padding:24px;margin-bottom:24px}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 5px}label:first-child{margin-top:0}
+input,select{width:100%;padding:11px 12px;border:1.5px solid var(--ink);font:inherit;font-size:15px;background:var(--paper)}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:11px 18px;font-weight:700;font-size:15px;cursor:pointer}
+.btn:hover{background:var(--forest)}.btn.signal{background:var(--chart);color:var(--ink)}.btn.signal:hover{background:var(--paper)}
+.btn.ghost{background:transparent;color:var(--ink);padding:7px 12px;font-size:13.5px}.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:2px solid var(--ink);background:var(--white);margin-bottom:24px}
+.kpi{padding:16px 18px;border-right:1px solid var(--hair)}.kpi:last-child{border-right:0}
+.kpi b{display:block;font-size:28px;letter-spacing:-.02em}.kpi span{color:var(--slate);font-size:13px}
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+.col{background:#EDE8DC;border-top:4px solid var(--forest);padding:12px;min-height:120px}
+.col h3{font-size:13px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+.card{background:var(--white);border:1.5px solid var(--ink);padding:12px;margin-bottom:10px;box-shadow:4px 4px 0 var(--ink)}
+.card b{font-size:15px}.card p{font-size:13px;color:var(--slate);word-break:break-word}
+.pill{display:inline-block;background:var(--chart);border:1px solid var(--ink);font-size:11px;font-weight:700;padding:1px 7px;margin:6px 4px 0 0}
+.pill.grey{background:#EDE8DC}.card .row{margin-top:10px;gap:6px}
+.sched{font-size:12.5px;margin-top:8px;color:var(--slate)}.sched li{list-style:none}.sched .sent{color:var(--teal);font-weight:700}.sched .stopped{color:#A33;text-decoration:line-through}
+.log{background:var(--ink);color:#D9DEE4;padding:20px 22px;font-size:14px;max-height:420px;overflow:auto}
+.log li{list-style:none;padding:8px 0;border-bottom:1px solid #2A2E34}.log .mono{color:var(--chart);margin-right:10px}
+.clock{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.clock b{font-size:26px}
+.note{font-size:14px;color:var(--slate);margin-top:12px}.err{color:#A33;font-weight:700;margin-top:10px;min-height:1.2em}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.how div{border-top:3px solid var(--ink);padding-top:16px}.how h3{margin-bottom:8px}.how p{color:var(--slate);font-size:15px}
+footer{background:var(--ink);color:#9AA3AD;padding:26px 0;font-size:14px}footer a{color:var(--paper)}
+@media(max-width:900px){.grid,.how{grid-template-columns:1fr}.pipe{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}.kpi{border-bottom:1px solid var(--hair)}}
+</style></head><body>
+<header><div class="wrap"><span class="logo">Raish <span>Anwar</span></span><span class="mono">Automation demo · Fictional data</span></div></header>
+<div class="hero"><div class="wrap">
+<div class="eyebrow mono"><span>Speed-to-lead workflow</span><span>GHL-style concept · Interactive</span></div>
+<h1>Answer every new lead in <em>seconds</em>, not hours.</h1>
+<p class="lede">Try the workflow a GoHighLevel-style setup is built around: a new enquiry gets an instant acknowledgement, duplicates merge instead of double-messaging, follow-ups run on Day&nbsp;0 / 1 / 3 and stop the moment someone replies, and a missed call triggers a text-back.</p>
+<div class="honest"><b>Honest label — read this first</b><br>
+This is a <strong>concept demo built by Raish Anwar</strong> with a fictional business (“Northwind Home Services”) and synthetic leads. It is <strong>not affiliated with GoHighLevel</strong>, it is not a claim of GoHighLevel client work or expert certification, and <strong>no real SMS, email or calls are sent</strong> — every message below is simulated in your browser. It shows the workflow logic I can build and test; wiring it to a real CRM, number and consent rules is the paid implementation step.</div>
+</div></div>
+
+<section><div class="wrap"><div class="grid">
+<div>
+<h2>1 · Send a test lead</h2><p class="sub">Use the fictional presets, or type your own — it never leaves this page.</p>
+<div class="panel">
+<form id="leadForm">
+<label for="name">Name</label><input id="name" value="Maya Chen (fictional)" required>
+<label for="phone">Phone</label><input id="phone" value="+1 (555) 010-0142">
+<label for="email">Email</label><input id="email" value="maya@example.com">
+<label for="service">They want</label>
+<select id="service"><option>a boiler service</option><option>a kitchen quote</option><option>an emergency repair</option><option>a free consultation</option></select>
+<label for="source">Source</label>
+<select id="source"><option>Website form</option><option>Google ad (fictional)</option><option>Facebook lead form (fictional)</option><option>Referral</option></select>
+<div class="row"><button class="btn signal" type="submit">Submit lead →</button>
+<button class="btn ghost" type="button" id="dupBtn">Submit same person again (dedupe test)</button></div>
+<p class="err" id="err" role="alert"></p>
+</form></div>
+<div class="panel">
+<h3 style="margin-bottom:6px">Missed-call text-back</h3>
+<p class="note" style="margin:0 0 12px">Simulated only — clearly labelled, no real SMS.</p>
+<label for="mcName">Caller (fictional)</label><input id="mcName" value="Sam Ortiz (fictional)">
+<label for="mcPhone">Caller number</label><input id="mcPhone" value="+1 (555) 010-0199">
+<div class="row"><button class="btn" id="mcBtn" type="button">Simulate missed call</button></div>
+</div>
+<div class="panel clock"><div><span class="mono" style="color:var(--slate)">Simulated clock</span><br><b id="clock">Day 0</b></div>
+<div class="row" style="margin:0"><button class="btn ghost" data-advance="0">Run due now</button><button class="btn ghost" data-advance="1">+1 day</button><button class="btn ghost" data-advance="2">+2 days</button><button class="btn ghost" id="reset">Reset demo</button></div>
+<p class="note">Advance the clock to watch Day 0 / 1 / 3 follow-ups fire — then hit “Simulate reply” on a lead and advance again: nothing more is sent to them.</p></div>
+</div>
+
+<div>
+<h2>2 · Watch the pipeline</h2><p class="sub">New → Acknowledged → Contacted → Qualified → Booked. Move a lead, simulate their reply, book them.</p>
+<div class="kpis" id="kpis"></div>
+<div class="pipe" id="pipe"></div>
+<h2 style="font-size:24px">Automation log</h2><p class="sub">Every decision the workflow makes, in plain language.</p>
+<ul class="log" id="log"></ul>
+</div>
+</div></div></section>
+
+<section style="background:var(--white);border-top:1px solid var(--hair)"><div class="wrap">
+<h2>How this maps to a real build</h2><p class="sub">The same logic, wired to your tools — with consent, opt-out and number compliance handled properly.</p>
+<div class="how">
+<div><h3>Capture + dedupe</h3><p>Form, ad and call leads land in one pipeline. Phone/email matching merges repeats so nobody gets two sequences — the exact rule tested above.</p></div>
+<div><h3>Instant acknowledgement</h3><p>A personalised SMS/email within a minute, plus an owner alert. Speed-to-lead is the whole point: the first business to reply usually wins the conversation.</p></div>
+<div><h3>Follow-up that knows when to stop</h3><p>Day 0 / 1 / 3 nudges with a hard stop on reply or booking — no nagging people who already answered. Missed-call text-back covers the calls you can't take.</p></div>
+</div>
+<div style="background:var(--forest);color:var(--paper);padding:32px;margin-top:36px;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink)">
+<div class="mono" style="color:var(--chart)">13/13 automated tests passed · Fictional demo</div>
+<h2 style="color:var(--paper);margin-top:10px">Your next lead could be answered before your competitor wakes up.</h2>
+<p style="color:#c4d6cd;max-width:64ch;margin:12px 0 20px">Start with one fixed-price pilot: one lead source, instant acknowledgement, duplicate protection, Day 0/1/3 follow-up that stops on reply, and a clean pipeline your team can actually read. Scope and price in writing before anything starts. Staff still confirm every booking — no invented answers, no spammy nagging.</p>
+<a class="btn signal" href="https://contra.com/raishanwar" style="text-decoration:none">Start the $49 pilot on Contra →</a>
+<a class="btn" href="mailto:contact.raishanwar@gmail.com?subject=Speed-to-lead%20pilot" style="text-decoration:none;margin-left:8px">Email Raish</a>
+<p style="color:#c4d6cd;font-size:14px;margin-top:16px">White-label for agencies and site builders: you keep the client and the margin, I stay invisible.</p></div>
+<p class="note" style="margin-top:28px">Built and tested by Raish Anwar — the workflow engine behind this page is covered by automated tests (dedupe, scheduling, stop-on-reply, missed-call labelling, pipeline rules). Want this logic in your CRM? <a href="https://raishanwar.github.io/portfolio/"><strong>See my portfolio</strong></a>.</p>
+</div></section>
+<footer><div class="wrap">Raish Anwar · Fictional demo — synthetic data, simulated messages, not affiliated with GoHighLevel. · <a href="https://raishanwar.github.io/portfolio/">Portfolio</a></div></footer>
+
+<script src="logic.js"></script>
+<script>
+var L = window.SpeedToLead, state = L.createState();
+var $ = function (id) { return document.getElementById(id); };
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function render(){
+  $('clock').textContent = 'Day ' + state.clockDay;
+  var k = [['Leads in pipeline', state.leads.length],['Duplicates merged', state.stats.deduped],
+    ['Instant acks (sim.)', state.stats.acks],['Follow-ups sent / stopped', state.stats.followupsSent + ' / ' + state.stats.followupsStopped]];
+  $('kpis').innerHTML = k.map(function(x){return '<div class="kpi"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>';}).join('');
+  $('pipe').innerHTML = L.STAGES.map(function(stage){
+    var cards = state.leads.filter(function(l){return l.stage===stage;}).map(function(l){
+      var next = L.STAGES[L.STAGES.indexOf(stage)+1];
+      var sched = l.schedule.map(function(i){return '<li class="'+i.status+'">'+esc(i.label.split(' —')[0])+' · '+esc(i.status)+'</li>';}).join('');
+      return '<div class="card"><b>'+esc(l.name)+'</b><p>'+esc(l.service)+' · '+esc(l.source)+'</p><p>'+esc(l.phone||l.email)+'</p>'
+        + '<span class="pill">ack '+l.ackSeconds+'s (sim.)</span>' + (l.touches>1?'<span class="pill grey">'+l.touches+' touches · deduped</span>':'')
+        + (l.replied?'<span class="pill">replied ✓</span>':'') + (l.missedCallText?'<span class="pill grey">missed-call text (sim.)</span>':'')
+        + '<ul class="sched">'+sched+'</ul><div class="row">'
+        + (l.replied?'':'<button class="btn ghost" data-reply="'+l.id+'">Simulate reply</button>')
+        + (next?'<button class="btn ghost" data-move="'+l.id+'" data-stage="'+next+'">→ '+next+'</button>':'')
+        + '</div></div>';
+    }).join('') || '<p style="color:var(--slate);font-size:13.5px">Empty</p>';
+    return '<div class="col"><h3>'+esc(stage)+'</h3>'+cards+'</div>';
+  }).join('');
+  $('log').innerHTML = state.log.length ? state.log.map(function(e){
+    return '<li><span class="mono">Day '+e.day+' · '+esc(e.kind)+'</span>'+esc(e.msg)+'</li>';}).join('')
+    : '<li>No events yet — submit a test lead.</li>';
+  document.querySelectorAll('[data-reply]').forEach(function(b){b.onclick=function(){L.recordReply(state,+b.dataset.reply);render();};});
+  document.querySelectorAll('[data-move]').forEach(function(b){b.onclick=function(){L.moveStage(state,+b.dataset.move,b.dataset.stage);render();};});
+}
+function submitLead(){
+  var r = L.addLead(state,{name:$('name').value,phone:$('phone').value,email:$('email').value,service:$('service').value,source:$('source').value});
+  $('err').textContent = r.ok ? '' : r.error; render(); return r;
+}
+$('leadForm').onsubmit = function(e){e.preventDefault();submitLead();};
+$('dupBtn').onclick = function(){ $('source').value='Google ad (fictional)'; submitLead(); };
+$('mcBtn').onclick = function(){ var r=L.missedCall(state,{name:$('mcName').value,phone:$('mcPhone').value}); $('err').textContent=r.ok?'':r.error; render(); };
+document.querySelectorAll('[data-advance]').forEach(function(b){b.onclick=function(){L.advanceClock(state,+b.dataset.advance);render();};});
+$('reset').onclick = function(){ state=L.createState(); $('err').textContent=''; seed(); };
+function seed(){ L.addLead(state,{name:'Maya Chen (fictional)',phone:'+1 (555) 010-0142',email:'maya@example.com',service:'a boiler service',source:'Website form'}); render(); }
+seed();
+</script></body></html>
