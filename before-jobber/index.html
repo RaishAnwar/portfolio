@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before Jobber: After Hours Enquiry Capture Demo</title>
+<style>body{font-family:system-ui,sans-serif;background:#F6F2EA;color:#121417;margin:0;padding:24px}main{max-width:760px;margin:auto}.card{background:#fff;border:2px solid #121417;border-radius:16px;padding:20px;margin:16px 0}button{background:#123B2F;color:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;margin:4px}.out{background:#eef3e6;border-radius:12px;padding:14px;white-space:pre-wrap}.tag{background:#D8E64A;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}</style></head>
+<body><main>
+<span class="tag">CONCEPT DEMO. FICTIONAL DATA. NOT AFFILIATED WITH JOBBER.</span>
+<h1>Your Jobber form takes the request. Who answers the first question at 8pm?</h1>
+<p>This small layer sits before Jobber. It answers only from information you approve, captures the lead, checks duplicates, and alerts your team. Your staff still creates the Jobber request and confirms the appointment.</p>
+<div class="card"><h2>Try a scenario</h2>
+<button onclick="show(0)">Saturday remodeling enquiry</button>
+<button onclick="show(1)">Evening price question</button>
+<button onclick="show(2)">Duplicate enquiry</button>
+<div class="out" id="out">Pick a scenario.</div></div>
+<div class="card"><h2>Pilot</h2><p>$49 fixed pilot. Test data first. Built in your accounts. Recorded walkthrough. 14 days of fixes. Payment through Contra.</p>
+<p><a href="https://contra.com/raishanwar">contra.com/raishanwar</a></p></div>
+</main><script>
+const s=[
+"Saturday 7:42pm\nVisitor: Do you remodel kitchens in our area and how soon can someone visit?\nAssistant: Yes, kitchen remodeling is listed in the approved services. I cannot promise a visit time. Share your name, phone and town and the team will confirm on Monday.\nResult: Lead captured, staff alert queued, no fake promise.",
+"Tuesday 8:15pm\nVisitor: What does a water softener install cost?\nAssistant: The approved price range is shown only if the owner has approved it. For an exact quote the team needs your home size and current setup.\nResult: Qualified lead captured instead of a silent form.",
+"Friday 9:03pm\nVisitor sends the same enquiry again with the phone number typed differently.\nAssistant: Thanks, we already have your request. The team will reply once, not twice.\nResult: Duplicate merged, one clean lead for staff to enter into Jobber."];
+function show(i){document.getElementById('out').textContent=s[i]}
+</script></body></html>
