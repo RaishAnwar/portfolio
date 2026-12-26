@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupplySync Intelligence. Supplier Price and SKU Automation. Concept Demo</title>
+<style>
+:root{--ink:#10201f;--paper:#f7f5ef;--panel:#fffdf8;--teal:#0e3a3a;--teal2:#14524e;--amber:#d9a441;--line:#ddd6c7;--muted:#5d6a66;--ok:#1f7a5c;--warn:#b26a1b;--bad:#b23a2e;--chip:#ece7da}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.45}
+a{color:var(--teal2)}button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+header{background:var(--teal);color:#f7f5ef;padding:28px 20px 22px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+h1{margin:6px 0 6px;font-size:clamp(28px,4vw,42px);line-height:1.1}
+.sub{max-width:760px;color:#d8e2dc;margin:0}
+.badge{display:inline-block;background:var(--amber);color:#10201f;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}
+main{padding:22px 0 48px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--teal);padding:14px}
+.kpi b{font-size:28px;display:block}.kpi span{color:var(--muted);font-size:13px}
+.kpi.alert{border-top-color:var(--amber)}.kpi.good{border-top-color:var(--ok)}
+section{background:var(--panel);border:1px solid var(--line);padding:20px;margin-bottom:18px}
+h2{margin:0 0 4px;font-size:20px}h3{margin:18px 0 8px;font-size:15px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--teal);color:#fff;border:1px solid var(--teal);padding:9px 16px;font-weight:600;border-radius:4px}
+.btn:hover{background:var(--teal2)}.btn.secondary{background:transparent;color:var(--teal)}
+.btn.small{padding:5px 10px;font-size:13px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.reject{background:transparent;color:var(--bad);border-color:var(--bad)}
+textarea{width:100%;min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:13px;padding:12px;border:1px solid var(--line);background:#fff}
+input[type=text],select{padding:9px 10px;border:1px solid var(--line);background:#fff;font:inherit;border-radius:4px}
+label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th{text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--line);padding:8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--chip)}
+.tag.ok{background:#dcefe4;color:var(--ok)}.tag.warn{background:#f7e8cf;color:var(--warn)}.tag.bad{background:#f6dcd8;color:var(--bad)}
+.issue{display:block;font-size:12.5px;color:var(--warn)}.issue.bad{color:var(--bad)}
+.conf{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.bar-row{display:grid;grid-template-columns:110px 1fr 90px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+.bar{height:18px;background:var(--chip);position:relative}.bar i{position:absolute;inset:0 auto 0 0;background:var(--teal2)}
+.bar i.new{background:var(--amber)}
+.log{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#10201f;color:#d8e2dc;padding:14px;max-height:260px;overflow:auto;white-space:pre-wrap}
+.empty{border:1px dashed var(--line);padding:18px;color:var(--muted);text-align:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+footer{color:var(--muted);font-size:13px;padding:0 0 36px}
+nav{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:18px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav a{color:var(--teal);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+details{border:1px solid var(--line);padding:10px 12px;margin:8px 0;background:#fff}
+summary{cursor:pointer;font-weight:600}
+.corr{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.msg{padding:10px 12px;margin:10px 0;border:1px solid var(--line);background:#fff}
+.msg.err{border-color:var(--bad);color:var(--bad)}.msg.ok{border-color:var(--ok);color:var(--ok)}
+@media(max-width:860px){.corr{grid-template-columns:1fr 1fr}}{.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">Supplier operations</div>
+<h1>SupplySync Intelligence<span class="badge">Concept demo</span></h1>
+<p class="sub">Supplier price lists in. Clean, approved product costs out. Every uncertain match waits for a human. Nothing is silently approved.</p>
+<p class="sub" style="margin-top:8px;font-size:13px">Synthetic data only. No live supplier, Shopify or scheduler connection in this demo. Built by Raish Anwar, AI Automation Developer.</p>
+</div></header>
+<nav aria-label="Sections"><div class="wrap">
+<a href="#ingest">Ingest</a><a href="#catalog">Catalog</a><a href="#results">Results</a><a href="#exceptions">Exceptions</a><a href="#compare">Comparison</a><a href="#export">Export</a><a href="#audit">Audit</a>
+</div></nav>
+<main class="wrap">
+<div class="kpis" id="kpis"></div>
+
+<section id="ingest" aria-labelledby="ingest-h">
+<h2 id="ingest-h">1. Ingest a supplier feed</h2>
+<p class="hint">Load a sample supplier, paste CSV, or upload a CSV or Excel (.xlsx, first worksheet) file. Columns are mapped automatically, you can edit the mapping, then process. PDF ingestion is not available in this demo. Re-importing the same feed adds no duplicate rows. Work is saved in this browser.</p>
+<div class="row" id="sampleButtons"></div>
+<div class="row" style="margin-top:14px">
+<div><label for="supplierName">Supplier name</label><input type="text" id="supplierName" value="Apex Wholesale"></div>
+<div><label for="fileInput">Upload CSV or Excel (.xlsx)</label><input type="file" id="fileInput" accept=".csv,.xlsx,text/csv"></div>
+</div>
+<label for="csvInput" style="margin-top:12px">Feed CSV</label>
+<textarea id="csvInput" spellcheck="false"></textarea>
+<div class="row" style="margin-top:12px">
+<button class="btn" id="processBtn">Process feed</button>
+<button class="btn secondary" id="processAllBtn">Process all 3 sample suppliers</button>
+<button class="btn secondary" id="resetBtn">Reset demo</button>
+<button class="btn secondary" id="clearSavedBtn">Clear saved work</button>
+</div>
+<div id="ingestMsg"></div><div id="mappingOut"></div>
+</section>
+
+<section id="catalog" aria-labelledby="catalog-h">
+<h2 id="catalog-h">Master catalog</h2>
+<p class="hint" id="catalogNote"></p>
+<div class="row"><div><label for="catalogFile">Upload catalog CSV</label><input type="file" id="catalogFile" accept=".csv,text/csv"></div>
+<button class="btn secondary" id="catalogSampleBtn">Restore sample catalog</button></div>
+<label for="catalogInput" style="margin-top:12px">Or paste catalog CSV (sku, name, sell_price, unit)</label>
+<textarea id="catalogInput" spellcheck="false" style="min-height:90px"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn" id="catalogApplyBtn">Use this catalog</button></div>
+<div id="catalogMsg"></div>
+</section>
+
+<section id="results" aria-labelledby="results-h">
+<h2 id="results-h">2. Matching results</h2>
+<p class="hint">Exact SKU matches with no blocking issue are approved. Fuzzy matches, duplicates, missing values, currency and unit problems go to exception review.</p>
+<div class="row">
+<div><label for="filterSel">Show</label>
+<select id="filterSel"><option value="all">All rows</option><option value="approved">Approved</option><option value="review">In review</option><option value="rejected">Rejected</option><option value="price">Price changes only</option></select></div>
+<div><label for="searchInput">Search SKU or name</label><input type="text" id="searchInput" placeholder="KB-1001"></div>
+</div>
+<div class="scroll" id="resultsOut"></div>
+</section>
+
+<section id="exceptions" aria-labelledby="exceptions-h">
+<h2 id="exceptions-h">3. Exception review</h2>
+<p class="hint">Correct the row first, then approve. Blocking problems (missing or invalid price, currency, unit, duplicate, unconfirmed match) cannot be approved around. Currency conversion needs a rate and its source. Pack prices need a confirmed pack size.</p>
+<div class="scroll" id="exceptionsOut"></div>
+</section>
+
+<div class="grid2">
+<section id="compare" aria-labelledby="compare-h">
+<h2 id="compare-h">4. Supplier comparison</h2>
+<p class="hint">Only approved, valid, comparable USD per-each offers are ranked. Everything else is listed as excluded with its reason.</p>
+<div class="scroll" id="compareOut"></div>
+</section>
+<section aria-labelledby="history-h">
+<h2 id="history-h">5. Price history</h2>
+<p class="hint">Supplier-specific recorded history. One supplier history never judges another supplier offer.</p>
+<div class="row"><div><label for="historySel">Product</label><select id="historySel"></select></div>
+<div><label for="historySupplier">Supplier</label><select id="historySupplier"></select></div></div>
+<div id="historyOut" style="margin-top:12px"></div>
+</section>
+</div>
+
+<div class="grid2">
+<section id="export" aria-labelledby="export-h">
+<h2 id="export-h">6. Export approved rows</h2>
+<p class="hint">Exports are re-validated at download time. The import CSV keeps every approved supplier offer. Shopify needs one explicitly selected offer per SKU below; unselected offers do not export to Shopify.</p>
+<div class="row">
+<button class="btn" id="exportImportBtn">Download import CSV</button>
+<button class="btn secondary" id="exportShopifyBtn">Download Shopify CSV</button>
+</div>
+<p class="hint" id="exportNote" style="margin-top:10px"></p>
+<div class="scroll" id="exportPreviewOut"></div>
+</section>
+<section aria-labelledby="schedule-h">
+<h2 id="schedule-h">7. Scheduled feeds (simulated)</h2>
+<p class="hint">Simulation only. In a client build this runs in n8n on a schedule and posts exceptions to Slack or email.</p>
+<div class="row">
+<div><label for="intervalSel">Every</label>
+<select id="intervalSel"><option value="6">6 hours</option><option value="12">12 hours</option><option value="24" selected>24 hours</option></select></div>
+<button class="btn" id="scheduleBtn">Simulate next runs</button>
+</div>
+<div id="scheduleOut" style="margin-top:12px"></div>
+</section>
+</div>
+
+<section id="audit" aria-labelledby="audit-h">
+<h2 id="audit-h">Audit log</h2>
+<p class="hint">Every feed, mapping, decision and export in this session.</p>
+<div class="row" style="margin-bottom:10px"><button class="btn secondary" id="auditDownloadBtn">Download audit report</button></div>
+<div class="log" id="auditOut" tabindex="0"></div>
+<h3>Processing history (saved in this browser)</h3><div id="batchOut"></div>
+</section>
+</main>
+<footer class="wrap">SupplySync Intelligence is an independently developed concept demo by Raish Anwar. All companies, SKUs and prices are fictional. It does not claim client results.</footer>
+
+<script>/* SupplySync Intelligence core engine v2.
+   Concept demo. Synthetic data only. No live supplier connection.
+   Shared by the browser demo (inlined) and the Node test suite.
+   Safety rules: uncertain matches are never auto approved, foreign
+   currency is never exported as USD, blocking exceptions must be
+   corrected before approval, exports are re-validated at build time. */
+(function (global) {
+  "use strict";
+
+  var TARGET_MARGIN_PCT = 25;
+  var PRICE_CHANGE_ALERT_PCT = 5;
+  var FUZZY_REVIEW_MIN = 55;
+  var BASE_CURRENCY = "USD";
+  var BLOCKING = ["duplicate SKU", "missing SKU", "missing name", "missing price",
+    "invalid price", "missing currency", "currency mismatch", "missing unit",
+    "unit mismatch", "negative margin", "unmatched product", "unconfirmed match",
+    "mapping error"];
+
+  /* == CSV == */
+  function parseCSV(text) {
+    var rows = [], row = [], field = "", inQuotes = false, i, c;
+    text = String(text || "").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; } else { inQuotes = false; }
+        } else { field += c; }
+      } else if (c === '"') { inQuotes = true; }
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+      else { field += c; }
+    }
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    rows = rows.filter(function (r) { return r.some(function (v) { return String(v).trim() !== ""; }); });
+    if (!rows.length) return { headers: [], records: [] };
+    var headers = rows[0].map(function (h) { return String(h).trim(); });
+    var records = rows.slice(1).map(function (r) {
+      var o = {};
+      headers.forEach(function (h, idx) { o[h] = r[idx] !== undefined ? String(r[idx]).trim() : ""; });
+      return o;
+    });
+    return { headers: headers, records: records };
+  }
+
+  /* Neutralise spreadsheet formula injection: a cell starting with
+     = + - @ or a control char gets a leading apostrophe. Pure numbers
+     (including negatives) are left alone so prices stay numeric. */
+  function safeCell(v) {
+    v = v === null || v === undefined ? "" : String(v);
+    if (/^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v.trim())) return "'" + v;
+    return v;
+  }
+  function toCSV(headers, rows) {
+    function esc(v) {
+      v = safeCell(v);
+      return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }
+    return [headers.map(esc).join(",")].concat(rows.map(function (r) {
+      return headers.map(function (h) { return esc(r[h]); }).join(",");
+    })).join("\n") + "\n";
+  }
+
+  /* == Strict locale-aware price parsing ==
+     Accepts: 1299, 1299.00, $1,299.00 (en), 1.299,00 (de), 27,90 (comma
+     decimal), 27.90, -5 (returned, then blocked by validation).
+     Rejects: blank, n/a, letters, 1.2.3, 12,34,56, 1,299.00.5, (5), 5%. */
+  function parsePrice(v) {
+    if (v === null || v === undefined) return null;
+    if (typeof v === "number") return isFinite(v) ? v : null;
+    var s = String(v).trim();
+    if (!s) return null;
+    s = s.replace(/^[$€£]\s*/, "").replace(/\s*[$€£]$/, "")
+         .replace(/^(USD|EUR|GBP)\s+/i, "").replace(/\s+(USD|EUR|GBP)$/i, "").trim();
+    if (!/^-?[\d.,]+$/.test(s)) return null;
+    var neg = s[0] === "-"; if (neg) s = s.slice(1);
+    var hasDot = s.indexOf(".") !== -1, hasComma = s.indexOf(",") !== -1, out = null;
+    if (hasDot && hasComma) {
+      // Last separator is the decimal separator; the other must group by 3.
+      var dec = s.lastIndexOf(".") > s.lastIndexOf(",") ? "." : ",";
+      var grp = dec === "." ? "," : ".";
+      var parts = s.split(dec);
+      if (parts.length !== 2 || !/^\d{1,2}$/.test(parts[1])) return null;
+      var groups = parts[0].split(grp);
+      if (!/^\d{1,3}$/.test(groups[0])) return null;
+      for (var i = 1; i < groups.length; i++) if (!/^\d{3}$/.test(groups[i])) return null;
+      out = Number(groups.join("") + "." + parts[1]);
+    } else if (hasComma) {
+      var cp = s.split(",");
+      if (cp.length === 2 && /^\d+$/.test(cp[0]) && /^\d{1,2}$/.test(cp[1])) out = Number(cp[0] + "." + cp[1]);
+      else if (cp.length > 1 && /^\d{1,3}$/.test(cp[0]) && cp.slice(1).every(function (g) { return /^\d{3}$/.test(g); }))
+        out = Number(cp.join("")); // 1,299,000 grouping, no decimals
+      else return null;
+    } else if (hasDot) {
+      var dp = s.split(".");
+      if (dp.length === 2 && /^\d+$/.test(dp[0]) && /^\d{1,2}$/.test(dp[1])) out = Number(s);
+      else if (dp.length > 2 && /^\d{1,3}$/.test(dp[0]) && dp.slice(1).every(function (g) { return /^\d{3}$/.test(g); }))
+        out = Number(dp.join("")); // 1.299.000 de grouping
+      else if (dp.length === 2 && /^\d{3}$/.test(dp[1]) && /^\d{1,3}$/.test(dp[0]))
+        out = Number(dp.join("")); // 1.299 de thousands
+      else return null;
+    } else {
+      if (!/^\d+$/.test(s)) return null;
+      out = Number(s);
+    }
+    if (out === null || !isFinite(out)) return null;
+    return neg ? -out : out;
+  }
+  function marginPct(cost, sell) {
+    if (cost === null || cost === undefined || !sell) return null;
+    return Math.round(((sell - cost) / sell) * 1000) / 10;
+  }
+  function pctChange(oldV, newV) {
+    if (!oldV || newV === null || newV === undefined) return null;
+    return Math.round(((newV - oldV) / oldV) * 1000) / 10;
+  }
+
+  /* == Units and pack sizes == */
+  var UNIT_ALIASES = { each: "each", ea: "each", pc: "each", pcs: "each", unit: "each",
+    case: "case", carton: "case", box: "case", pack: "pack", dozen: "dozen" };
+  function parseUnit(u) {
+    var s = String(u || "").toLowerCase().trim();
+    if (!s) return { unit: "", packSize: null };
+    var m = s.match(/(?:of|x|×)\s*(\d+)/) || s.match(/(\d+)\s*(?:pack|pcs|pieces|units)/);
+    var packSize = m ? parseInt(m[1], 10) : null;
+    if (/case|carton/.test(s)) return { unit: "case", packSize: packSize };
+    if (/dozen/.test(s)) return { unit: "dozen", packSize: packSize || 12 };
+    var first = s.split(/[\s(]/)[0];
+    return { unit: UNIT_ALIASES[first] || s, packSize: packSize };
+  }
+  function normalizeUnit(u) { return parseUnit(u).unit; }
+  /* Comparable only when both sides are the same unit, or a pack price
+     has been explicitly converted to per-each by a human correction. */
+  function unitsComparable(feedUnit, catalogUnit, converted) {
+    if (converted) return true;
+    return !!feedUnit && feedUnit === normalizeUnit(catalogUnit);
+  }
+
+  /* == Column mapping (auto + editable override + validation) == */
+  var FIELD_SYNONYMS = {
+    sku: ["sku", "item code", "item_code", "article no", "article number", "product code", "code", "mpn", "part number"],
+    name: ["product name", "name", "description", "title", "product", "item name"],
+    price: ["unit price", "price", "cost", "unit cost", "price eur", "price usd", "net price", "wholesale price"],
+    currency: ["currency", "ccy", "curr"],
+    unit: ["unit", "uom", "pack", "pack size", "unit of measure"]
+  };
+  function mapColumns(headers) {
+    var mapping = {}, used = {};
+    Object.keys(FIELD_SYNONYMS).forEach(function (field) {
+      var best = null, bestScore = 0;
+      headers.forEach(function (h) {
+        if (used[h]) return;
+        var hl = h.toLowerCase().trim();
+        FIELD_SYNONYMS[field].forEach(function (syn) {
+          var score = hl === syn ? 100 : (hl.indexOf(syn) !== -1 || syn.indexOf(hl) !== -1 ? 80 : 0);
+          if (score > bestScore) { bestScore = score; best = h; }
+        });
+      });
+      mapping[field] = { column: best, confidence: bestScore };
+      if (best) used[best] = true;
+    });
+    return mapping;
+  }
+  /* override: {field: "Column name" or null}. Returns mapping + errors. */
+  function resolveMapping(headers, override) {
+    var mapping = mapColumns(headers), errors = [];
+    if (override) Object.keys(override).forEach(function (f) {
+      if (!mapping[f]) return;
+      var col = override[f] || null;
+      if (col && headers.indexOf(col) === -1) { errors.push("mapped column '" + col + "' for " + f + " is not in the feed"); col = null; }
+      mapping[f] = { column: col, confidence: col ? 100 : 0, manual: true };
+    });
+    var seen = {};
+    Object.keys(mapping).forEach(function (f) {
+      var c = mapping[f].column;
+      if (c && seen[c]) errors.push("column '" + c + "' is mapped to both " + seen[c] + " and " + f);
+      if (c) seen[c] = f;
+    });
+    ["sku", "price"].forEach(function (f) {
+      if (!mapping[f].column) errors.push("required field '" + f + "' is not mapped");
+    });
+    return { mapping: mapping, errors: errors };
+  }
+
+  /* == Matching == */
+  function normalizeSKU(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  function normalizeName(s) {
+    return String(s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+  }
+  function levenshtein(a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) d.push([i]);
+    for (j = 1; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    return d[m][n];
+  }
+  function skuSimilarity(a, b) {
+    a = normalizeSKU(a); b = normalizeSKU(b);
+    if (!a || !b) return 0;
+    if (a === b) return 100;
+    return Math.round((1 - levenshtein(a, b) / Math.max(a.length, b.length)) * 100);
+  }
+  function nameSimilarity(a, b) {
+    var ta = normalizeName(a), tb = normalizeName(b);
+    if (!ta.length || !tb.length) return 0;
+    var setB = {}; tb.forEach(function (t) { setB[t] = true; });
+    var hit = ta.filter(function (t) { return setB[t]; }).length;
+    return Math.round((2 * hit / (ta.length + tb.length)) * 100);
+  }
+  function matchRow(row, catalog) {
+    var exact = null;
+    catalog.forEach(function (p) { if (row.sku && normalizeSKU(p.sku) === normalizeSKU(row.sku)) exact = p; });
+    if (exact) return { product: exact, method: "exact SKU", confidence: 100, status: "matched" };
+    var best = null, bestConf = 0;
+    catalog.forEach(function (p) {
+      var conf = Math.round(skuSimilarity(row.sku, p.sku) * 0.6 + nameSimilarity(row.name, p.name) * 0.4);
+      if (conf > bestConf) { bestConf = conf; best = p; }
+    });
+    if (best && bestConf >= FUZZY_REVIEW_MIN)
+      return { product: best, method: "fuzzy SKU + name", confidence: bestConf, status: "review" };
+    return { product: best, method: "no reliable match", confidence: bestConf, status: "unmatched" };
+  }
+
+  /* == Catalog upload == */
+  function parseCatalog(csvText) {
+    var parsed = parseCSV(csvText), errors = [], products = [], seen = {};
+    var lower = {};
+    parsed.headers.forEach(function (h) { lower[h.toLowerCase().trim()] = h; });
+    function col(names) { for (var i = 0; i < names.length; i++) if (lower[names[i]]) return lower[names[i]]; return null; }
+    var cSku = col(["sku", "item code", "product code"]), cName = col(["name", "product name", "title"]),
+        cSell = col(["sell_price", "sell price", "price", "retail price"]),
+        cUnit = col(["unit", "uom"]), cCat = col(["category"]);
+    if (!cSku || !cName || !cSell) errors.push("catalog needs sku, name and sell_price columns");
+    parsed.records.forEach(function (r, i) {
+      var sku = cSku ? r[cSku] : "", name = cName ? r[cName] : "";
+      var sell = cSell ? parsePrice(r[cSell]) : null;
+      if (!sku || !name) { errors.push("catalog line " + (i + 2) + ": missing sku or name, skipped"); return; }
+      if (sell === null || sell <= 0) { errors.push("catalog line " + (i + 2) + " (" + sku + "): sell price missing or not positive, skipped"); return; }
+      if (seen[normalizeSKU(sku)]) { errors.push("catalog line " + (i + 2) + ": duplicate catalog SKU " + sku + ", skipped"); return; }
+      seen[normalizeSKU(sku)] = true;
+      products.push({ sku: sku, name: name, category: cCat ? r[cCat] : "",
+        sellPrice: sell, unit: cUnit && r[cUnit] ? r[cUnit] : "each" });
+    });
+    return { products: products, errors: errors };
+  }
+
+  /* == Row validation. Recomputed after every correction. ==
+     priceHistory is supplier-specific: { "Supplier|SKU": [{date,price,currency,unit}] }
+     or legacy { SKU: [...] } which is treated as unknown-supplier and
+     therefore never used for a price-change verdict. */
+  function historyFor(priceHistory, supplier, sku) {
+    if (!priceHistory || !sku) return [];
+    return priceHistory[supplier + "|" + sku] || [];
+  }
+  /* Currency conversion and unit conversion are separate states.
+     Effective USD cost is always derived from the original feed price:
+       original price x verified FX rate / confirmed pack size
+     (FX factor 1 for USD; pack divisor only after explicit unit
+     confirmation). Nothing is stored as a converted price, so
+     repeating either conversion is idempotent and order-independent. */
+  function hasValidFx(row) {
+    return !!row && row.currency !== BASE_CURRENCY && !!row.currency &&
+      isFinite(Number(row.fxRate)) && Number(row.fxRate) > 0 &&
+      !!String(row.fxSource || "").trim();
+  }
+  function hasValidUnitConversion(row) {
+    return !!row && row.unitConverted === true &&
+      isFinite(Number(row.confirmedPackSize)) &&
+      Number(row.confirmedPackSize) >= 2 &&
+      Math.floor(Number(row.confirmedPackSize)) === Number(row.confirmedPackSize);
+  }
+  function currencyConvertedPrice(row) {
+    if (!row || row.price === null || row.price === undefined || !isFinite(row.price)) return null;
+    if (row.currency === BASE_CURRENCY) return row.price;
+    if (!hasValidFx(row)) return null;
+    return Math.round(row.price * Number(row.fxRate) * 10000) / 10000;
+  }
+  function effectivePrice(row) {
+    var converted = currencyConvertedPrice(row);
+    if (converted === null) return null;
+    if (row.unitConverted) {
+      if (!hasValidUnitConversion(row)) return null;
+      return Math.round((converted / Number(row.confirmedPackSize)) * 10000) / 10000;
+    }
+    return converted;
+  }
+  function validateRow(row, catalog, priceHistory, duplicateLines) {
+    var product = null;
+    catalog.forEach(function (p) { if (row.catalogSku && normalizeSKU(p.sku) === normalizeSKU(row.catalogSku)) product = p; });
+    row.product = product ? { sku: product.sku, name: product.name, category: product.category, sellPrice: product.sellPrice, unit: product.unit } : null;
+    row.sellPrice = product ? product.sellPrice : null;
+    var cost = effectivePrice(row);
+    var comparable = !!product && unitsComparable(row.unitNorm, product.unit, hasValidUnitConversion(row));
+    row.margin = comparable && cost !== null ? marginPct(cost, row.sellPrice) : null;
+    var issues = [];
+    if (duplicateLines && duplicateLines.length > 1)
+      issues.push({ type: "duplicate SKU", detail: "same SKU on lines " + duplicateLines.join(", ") + " in this feed. Keep one, reject or correct the rest." });
+    if (!row.sku) issues.push({ type: "missing SKU", detail: "no SKU value on this line" });
+    if (!row.name) issues.push({ type: "missing name", detail: "no product name on this line" });
+    if (row.price === null || row.price === undefined)
+      issues.push({ type: "missing price", detail: "price cell empty or not a valid number: '" + (row.priceRaw || "") + "'" });
+    else if (row.price <= 0)
+      issues.push({ type: "invalid price", detail: "price must be greater than zero, got " + row.priceRaw });
+    if (!row.currency)
+      issues.push({ type: "missing currency", detail: "no currency on this line or in the feed. It is not assumed to be USD." });
+    else if (row.currency !== BASE_CURRENCY && !hasValidFx(row))
+      issues.push({ type: "currency mismatch", detail: "feed currency " + row.currency + ", catalog currency USD. Enter a verified conversion rate with its source, or reject. It will not export as USD." });
+    if (!row.unitNorm)
+      issues.push({ type: "missing unit", detail: "no unit on this line or in the feed. Per-each is not assumed." });
+    else if (product && !unitsComparable(row.unitNorm, product.unit, hasValidUnitConversion(row)))
+      issues.push({ type: "unit mismatch", detail: "feed unit '" + row.unit + "' vs catalog unit '" + product.unit + "'. Confirm the pack size to convert to per-each, or reject." });
+    if (!product) {
+      if (row.match && row.match.status === "unmatched")
+        issues.push({ type: "unmatched product", detail: "no reliable catalog match. Map it to a catalog product explicitly, or reject." });
+      else
+        issues.push({ type: "unconfirmed match", detail: "suggested match is not confirmed. Map it to a catalog product explicitly before approval." });
+    } else if (!row.matchConfirmed) {
+      issues.push({ type: "unconfirmed match", detail: "match must be confirmed before approval" });
+    }
+    var hist = product ? historyFor(priceHistory, row.supplier, product.sku) : [];
+    var last = hist.length ? hist[hist.length - 1] : null;
+    row.previousPrice = last && last.currency === BASE_CURRENCY && normalizeUnit(last.unit || "each") === normalizeUnit(product.unit)
+      ? last.price : null;
+    row.priceChange = comparable && cost !== null
+      ? pctChange(row.previousPrice, cost) : null;
+    if (row.priceChange !== null && Math.abs(row.priceChange) >= PRICE_CHANGE_ALERT_PCT)
+      issues.push({ type: "price change", detail: (row.priceChange > 0 ? "+" : "") + row.priceChange +
+        "% vs last " + row.supplier + " cost " + row.previousPrice });
+    if (row.margin !== null && row.margin < 0)
+      issues.push({ type: "negative margin", detail: "cost is above sell price, margin " + row.margin + "%" });
+    else if (row.margin !== null && row.margin < TARGET_MARGIN_PCT)
+      issues.push({ type: "low margin", detail: "margin " + row.margin + "% is below " + TARGET_MARGIN_PCT + "% target" });
+    row.issues = issues;
+    row.blocking = issues.some(function (i) { return BLOCKING.indexOf(i.type) !== -1; });
+    return row;
+  }
+  function blockingIssues(row) {
+    return (row.issues || []).filter(function (i) { return BLOCKING.indexOf(i.type) !== -1; });
+  }
+  /* The single gate used by approval, comparison ranking and exports. */
+  function exportable(row, catalog) {
+    if (!row || row.decision !== "approved") return false;
+    if (blockingIssues(row).length) return false;
+    var cost = effectivePrice(row);
+    if (cost === null || cost <= 0) return false;
+    if (!row.currency) return false;
+    if (row.currency !== BASE_CURRENCY && !hasValidFx(row)) return false;
+    if (row.unitConverted && !hasValidUnitConversion(row)) return false;
+    if (!row.catalogSku || !row.matchConfirmed) return false;
+    var product = null;
+    if (catalog) catalog.forEach(function (p) {
+      if (normalizeSKU(p.sku) === normalizeSKU(row.catalogSku)) product = p;
+    });
+    if (catalog && !product) return false;
+    if (product && !unitsComparable(row.unitNorm, product.unit, hasValidUnitConversion(row))) return false;
+    return true;
+  }
+  function approveRow(row, catalog, priceHistory, duplicateLines) {
+    validateRow(row, catalog, priceHistory, duplicateLines);
+    var blockers = blockingIssues(row);
+    if (blockers.length)
+      return { ok: false, reason: "Cannot approve yet. Fix first: " +
+        blockers.map(function (i) { return i.type; }).join(", ") + "." };
+    row.decision = "approved";
+    if (!exportable(row, catalog)) { row.decision = "review"; return { ok: false, reason: "Row failed the export check and stays in review." }; }
+    return { ok: true };
+  }
+
+  /* Duplicate lines among live (non-rejected) rows of the same feed.
+     Rejecting one duplicate therefore unblocks the survivor. */
+  function duplicateLinesFor(allResults, row) {
+    var dk = normalizeSKU(row.sku);
+    if (!dk) return null;
+    return allResults.filter(function (r) {
+      return r.decision !== "rejected" && r.supplier === row.supplier &&
+        r.importKey === row.importKey && normalizeSKU(r.sku) === dk;
+    }).map(function (r) { return r.line; });
+  }
+  function revalidateAll(allResults, catalog, priceHistory) {
+    allResults.forEach(function (r) {
+      if (r.decision !== "rejected") validateRow(r, catalog, priceHistory, duplicateLinesFor(allResults, r));
+    });
+    return allResults;
+  }
+
+  /* == Exception correction workspace (core) ==
+     patch: {sku,name,priceRaw,currency,unit,catalogSku,
+             fxRate,fxSource,packSize,confirmUnitConversion}
+     Currency conversion and pack conversion are explicit human acts
+     with a recorded source; nothing is converted silently. */
+  function applyCorrectionInner(row, patch, catalog, priceHistory, duplicateLines) {
+    var notes = [];
+    if (patch.sku !== undefined && patch.sku !== row.sku) { row.sku = String(patch.sku).trim(); notes.push("SKU corrected to " + row.sku); }
+    if (patch.name !== undefined && patch.name !== row.name) { row.name = String(patch.name).trim(); notes.push("name corrected"); }
+    if (patch.priceRaw !== undefined && String(patch.priceRaw) !== String(row.priceRaw)) {
+      row.priceRaw = String(patch.priceRaw).trim(); row.price = parsePrice(row.priceRaw);
+      notes.push("price corrected to " + row.priceRaw);
+    }
+    if (patch.currency !== undefined && String(patch.currency).toUpperCase() !== row.currency) {
+      row.currency = String(patch.currency).trim().toUpperCase();
+      row.fxRate = null; row.fxSource = "";
+      notes.push("currency set to " + (row.currency || "(blank)"));
+    }
+    if (patch.unit !== undefined && patch.unit !== row.unit) {
+      row.unit = String(patch.unit).trim();
+      var pu = parseUnit(row.unit); row.unitNorm = pu.unit; row.packSize = pu.packSize;
+      row.unitConverted = false; row.confirmedPackSize = null; notes.push("unit set to " + row.unit);
+    }
+    if (patch.catalogSku) {
+      var target = null;
+      catalog.forEach(function (p) { if (normalizeSKU(p.sku) === normalizeSKU(patch.catalogSku)) target = p; });
+      if (!target) return { ok: false, reason: "Catalog product " + patch.catalogSku + " does not exist.", notes: notes };
+      row.catalogSku = target.sku; row.matchConfirmed = true;
+      row.match = { product: target, method: row.match && row.match.status === "matched" && normalizeSKU(row.sku) === normalizeSKU(target.sku)
+        ? "exact SKU" : "manual catalog mapping",
+        confidence: row.match ? row.match.confidence : 0, status: "matched" };
+      notes.push("mapped to catalog " + target.sku + " by human decision");
+    }
+    if (patch.fxRate !== undefined && patch.fxRate !== "" && patch.fxRate !== null) {
+      var rate = Number(patch.fxRate);
+      if (!isFinite(rate) || rate <= 0) return { ok: false, reason: "Conversion rate must be a positive number.", notes: notes };
+      if (!patch.fxSource || !String(patch.fxSource).trim())
+        return { ok: false, reason: "Conversion needs a source note, for example the bank or rate provider and date.", notes: notes };
+      if (row.price === null || row.price <= 0) return { ok: false, reason: "Fix the price before converting currency.", notes: notes };
+      if (row.currency === BASE_CURRENCY) return { ok: false, reason: "Row is already in USD, no conversion needed.", notes: notes };
+      row.fxRate = rate; row.fxSource = String(patch.fxSource).trim();
+      notes.push("currency converted " + row.currency + " " + row.price + " at " + rate +
+        " (" + row.fxSource + ") = USD " + currencyConvertedPrice(row).toFixed(2) + " per feed unit");
+    }
+    if (patch.confirmUnitConversion) {
+      var pack = Number(patch.packSize || row.packSize);
+      if (!isFinite(pack) || pack < 2 || Math.floor(pack) !== pack)
+        return { ok: false, reason: "Pack size must be a whole number of 2 or more to convert a pack price.", notes: notes };
+      if (row.price === null || row.price <= 0) return { ok: false, reason: "Fix the price before converting the pack price.", notes: notes };
+      row.packSize = pack; row.confirmedPackSize = pack; row.unitConverted = true;
+      var eff = effectivePrice(row);
+      notes.push("unit conversion confirmed: pack of " + pack +
+        (eff !== null ? ", effective USD " + eff.toFixed(4) + " per each" :
+          " (currency conversion still required before a USD cost exists)"));
+    }
+    if (row.decision === "approved") row.decision = "review"; // any correction re-opens approval
+    validateRow(row, catalog, priceHistory, duplicateLines);
+    return { ok: true, notes: notes, blocking: blockingIssues(row) };
+  }
+
+  /* Atomic: corrections run on a deep copy. A rejected patch leaves
+     the original row byte-for-byte unchanged; a successful patch is
+     committed onto the original reference in one step. */
+  function applyCorrection(row, patch, catalog, priceHistory, duplicateLines) {
+    var draft = JSON.parse(JSON.stringify(row));
+    var out = applyCorrectionInner(draft, patch || {}, catalog, priceHistory, duplicateLines);
+    if (!out.ok) return out;
+    Object.keys(row).forEach(function (k) { delete row[k]; });
+    Object.keys(draft).forEach(function (k) { row[k] = draft[k]; });
+    return out;
+  }
+
+  /* == Feed processing with import idempotency ==
+     options: {mappingOverride, existingImportKeys:Set|object}
+     Re-importing the same supplier feed content creates no new rows. */
+  function hashText(s) {
+    var h = 5381; s = String(s || "");
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return h.toString(16);
+  }
+  function importKey(supplier, csvText) { return supplier + "|" + hashText(csvText); }
+  function processFeed(supplier, csvText, catalog, priceHistory, options) {
+    options = options || {};
+    var key = importKey(supplier, csvText);
+    var existing = options.existingImportKeys;
+    var already = existing && (typeof existing.has === "function" ? existing.has(key) : existing[key]);
+    var parsed = parseCSV(csvText);
+    var resolved = resolveMapping(parsed.headers, options.mappingOverride);
+    var mapping = resolved.mapping, audit = [];
+    function log(action, detail) { audit.push({ supplier: supplier, action: action, detail: detail }); }
+    if (already) {
+      log("duplicate import skipped", "this exact feed from " + supplier + " was already imported, no rows added");
+      return { mapping: mapping, mappingErrors: resolved.errors, headers: parsed.headers, results: [],
+        summary: { supplier: supplier, total: 0, approved: 0, review: 0, rejected: 0, priceChanges: 0, duplicates: 0 },
+        audit: audit, importKey: key, duplicateImport: true };
+    }
+    log("feed received", parsed.records.length + " rows, " + parsed.headers.length + " columns");
+    Object.keys(mapping).forEach(function (f) {
+      log("column mapped", f + " <- " + (mapping[f].column || "not found") + " (" + mapping[f].confidence + "%)" +
+        (mapping[f].manual ? " manual" : ""));
+    });
+    resolved.errors.forEach(function (e) { log("mapping error", e); });
+
+    var dupLines = {};
+    var rawRows = parsed.records.map(function (rec, idx) {
+      function get(field) { var col = mapping[field].column; return col && rec[col] !== undefined ? rec[col] : ""; }
+      var pu = parseUnit(get("unit"));
+      var row = {
+        line: idx + 2, supplier: supplier, importKey: key,
+        sku: get("sku"), name: get("name"),
+        price: parsePrice(get("price")), priceRaw: get("price"),
+        currency: String(get("currency") || "").trim().toUpperCase(),
+        unit: get("unit"), unitNorm: pu.unit, packSize: pu.packSize,
+        fxRate: null, fxSource: "", unitConverted: false, confirmedPackSize: null,
+        catalogSku: "", matchConfirmed: false, issues: [], decision: "review"
+      };
+      var match = matchRow(row, catalog);
+      row.match = match;
+      row.suggestedSku = match.product ? match.product.sku : "";
+      if (match.status === "matched") { row.catalogSku = match.product.sku; row.matchConfirmed = true; }
+      var dk = normalizeSKU(row.sku);
+      if (dk) { dupLines[dk] = dupLines[dk] || []; dupLines[dk].push(row.line); }
+      return row;
+    });
+    var results = rawRows.map(function (row) {
+      var dk = normalizeSKU(row.sku);
+      validateRow(row, catalog, priceHistory, dk ? dupLines[dk] : null);
+      if (resolved.errors.length)
+        row.issues.push({ type: "mapping error", detail: resolved.errors.join("; ") });
+      row.blocking = blockingIssues(row).length > 0;
+      /* Auto approve only a clean exact match. Everything else waits. */
+      row.decision = (!row.blocking && row.match.status === "matched") ? "approved" : "review";
+      if (row.decision === "approved" && !exportable(row, catalog)) row.decision = "review";
+      return row;
+    });
+    var summary = {
+      supplier: supplier, total: results.length,
+      approved: results.filter(function (r) { return r.decision === "approved"; }).length,
+      review: results.filter(function (r) { return r.decision === "review"; }).length,
+      rejected: 0,
+      priceChanges: results.filter(function (r) { return r.issues.some(function (i) { return i.type === "price change"; }); }).length,
+      duplicates: results.filter(function (r) { return r.issues.some(function (i) { return i.type === "duplicate SKU"; }); }).length
+    };
+    log("feed processed", summary.approved + " approved, " + summary.review + " sent to exception review");
+    return { mapping: mapping, mappingErrors: resolved.errors, headers: parsed.headers,
+      results: results, summary: summary, audit: audit, importKey: key, duplicateImport: false };
+  }
+
+  /* == Exports. Re-validated here, not trusted from decision flags. == */
+  function approvedRows(allResults, catalog) {
+    return allResults.filter(function (r) { return exportable(r, catalog); });
+  }
+  function exportPreview(allResults, catalog) {
+    var included = [], excluded = [];
+    allResults.forEach(function (r) {
+      if (exportable(r, catalog)) included.push(r);
+      else if (r.decision === "approved")
+        excluded.push({ row: r, reason: blockingIssues(r).map(function (i) { return i.type; }).join(", ") || "failed export validation" });
+    });
+    return { included: included, excluded: excluded };
+  }
+  function buildImportCSV(allResults, catalog) {
+    var rows = approvedRows(allResults, catalog).map(function (r) {
+      var cost = effectivePrice(r);
+      return { sku: r.catalogSku, product_name: r.product ? r.product.name : r.name,
+        supplier: r.supplier, cost_price: cost.toFixed(2), currency: "USD",
+        original_price: r.currency !== BASE_CURRENCY ? r.price : "", original_currency: r.currency !== BASE_CURRENCY ? r.currency : "",
+        fx_rate: r.fxRate || "", fx_source: r.fxSource || "",
+        sell_price: r.sellPrice ? r.sellPrice.toFixed(2) : "", margin_pct: r.margin === null ? "" : r.margin,
+        match_method: r.match.method, match_confidence: r.match.confidence };
+    });
+    return toCSV(["sku", "product_name", "supplier", "cost_price", "currency", "original_price",
+      "original_currency", "fx_rate", "fx_source", "sell_price", "margin_pct", "match_method", "match_confidence"], rows);
+  }
+  function rowKey(row) {
+    return row.id !== undefined && row.id !== null ? "id:" + row.id
+      : [row.supplier, row.importKey || "", row.line, row.sku].join("|");
+  }
+  function shopifyHandle(name) {
+    return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  }
+  /* Shopify holds one product per catalog SKU, so exactly one approved
+     offer must be explicitly selected per SKU (selection: map of
+     catalogSku -> rowKey, or array/Set of rowKeys). Unselected offers
+     never export. If the selected set still collides on SKU or handle,
+     every colliding row is held back. The generic import CSV keeps
+     all approved supplier offers. */
+  function shopifySelection(allResults, catalog, selection) {
+    var selectedKeys = {};
+    if (selection) {
+      if (typeof selection.has === "function") selection.forEach(function (k) { selectedKeys[k] = true; });
+      else if (Array.isArray(selection)) selection.forEach(function (k) { selectedKeys[k] = true; });
+      else Object.keys(selection).forEach(function (sku) {
+        if (selection[sku]) selectedKeys[selection[sku]] = true;
+      });
+    }
+    var chosen = approvedRows(allResults, catalog).filter(function (r) {
+      return !!selectedKeys[rowKey(r)];
+    });
+    var skuCount = {}, handleCount = {};
+    chosen.forEach(function (r) {
+      var sku = normalizeSKU(r.catalogSku);
+      var handle = shopifyHandle(r.product ? r.product.name : r.name);
+      skuCount[sku] = (skuCount[sku] || 0) + 1;
+      handleCount[handle] = (handleCount[handle] || 0) + 1;
+    });
+    var included = [], excluded = [];
+    chosen.forEach(function (r) {
+      var sku = normalizeSKU(r.catalogSku);
+      var handle = shopifyHandle(r.product ? r.product.name : r.name);
+      if (!handle) excluded.push({ row: r, reason: "missing Shopify handle" });
+      else if (skuCount[sku] > 1) excluded.push({ row: r, reason: "duplicate Shopify SKU " + r.catalogSku });
+      else if (handleCount[handle] > 1) excluded.push({ row: r, reason: "duplicate Shopify handle " + handle });
+      else included.push(r);
+    });
+    return { included: included, excluded: excluded };
+  }
+  function buildShopifyCSV(allResults, catalog, selection) {
+    var rows = shopifySelection(allResults, catalog, selection).included.map(function (r) {
+      var name = r.product ? r.product.name : r.name;
+      return { Handle: shopifyHandle(name),
+        Title: name, "Variant SKU": r.catalogSku,
+        "Variant Price": r.sellPrice ? r.sellPrice.toFixed(2) : "",
+        "Cost per item": effectivePrice(r).toFixed(2), Status: "draft" };
+    });
+    return toCSV(["Handle", "Title", "Variant SKU", "Variant Price", "Cost per item", "Status"], rows);
+  }
+  function buildAuditReport(state) {
+    var lines = ["# SupplySync Intelligence processing audit report", "",
+      "Concept demo. Synthetic data only. Generated " + new Date().toISOString(), "",
+      "Rows: " + state.results.length + " total, " +
+      state.results.filter(function (r) { return r.decision === "approved"; }).length + " approved, " +
+      state.results.filter(function (r) { return r.decision === "review"; }).length + " in review, " +
+      state.results.filter(function (r) { return r.decision === "rejected"; }).length + " rejected.", "",
+      "## Rows", ""];
+    state.results.forEach(function (r) {
+      lines.push("- " + r.supplier + " line " + r.line + " " + (r.sku || "(blank)") +
+        " -> " + (r.catalogSku || "unmapped") + ", " + r.decision +
+        (r.issues.length ? ", issues: " + r.issues.map(function (i) { return i.type; }).join("; ") : ", no issues"));
+    });
+    lines.push("", "## Audit log", "");
+    (state.audit || []).forEach(function (a) { lines.push("- " + (a.time || "") + " " + a.action + " " + a.detail); });
+    return lines.join("\n") + "\n";
+  }
+
+  /* == Supplier comparison. Only approved, valid, comparable offers rank.
+     Everything else is listed as excluded with its reason. == */
+  function compareSuppliers(allResults, catalog) {
+    var bySku = {};
+    allResults.forEach(function (r) {
+      var sku = r.catalogSku || r.suggestedSku;
+      if (!sku) return;
+      bySku[sku] = bySku[sku] || { sku: sku, name: r.product ? r.product.name : (r.match.product ? r.match.product.name : r.name),
+        offers: [], excluded: [] };
+      var eff = effectivePrice(r);
+      var offer = { supplier: r.supplier, price: eff !== null ? eff : r.price,
+        currency: eff !== null ? "USD" : r.currency,
+        unit: hasValidUnitConversion(r) ? "each (converted)" : r.unit, decision: r.decision, line: r.line };
+      if (exportable(r, catalog)) bySku[sku].offers.push(offer);
+      else {
+        offer.reason = r.decision !== "approved" ? "not approved (" + r.decision + ")"
+          : (blockingIssues(r).map(function (i) { return i.type; }).join(", ") || "not comparable");
+        bySku[sku].excluded.push(offer);
+      }
+    });
+    return Object.keys(bySku).sort().map(function (k) {
+      var g = bySku[k];
+      g.best = g.offers.length ? g.offers.reduce(function (a, b) { return b.price < a.price ? b : a; }) : null;
+      return g;
+    });
+  }
+
+  /* == Minimal XLSX reader (first worksheet). XLSX is a zip of XML.
+     inflateRaw(bytes) must return a Promise<Uint8Array> in the browser
+     (DecompressionStream) or Uint8Array in Node tests (zlib). No
+     external library, works offline. Legacy .xls is not supported. == */
+  function readZipEntries(bytes) {
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var eocd = -1;
+    for (var i = bytes.length - 22; i >= 0 && i > bytes.length - 66000; i--)
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd === -1) throw new Error("not a valid .xlsx file (no zip directory)");
+    var count = dv.getUint16(eocd + 10, true), off = dv.getUint32(eocd + 16, true), entries = {};
+    for (var n = 0; n < count; n++) {
+      if (dv.getUint32(off, true) !== 0x02014b50) break;
+      var method = dv.getUint16(off + 10, true);
+      var compSize = dv.getUint32(off + 20, true);
+      var nameLen = dv.getUint16(off + 28, true), extraLen = dv.getUint16(off + 30, true),
+          commentLen = dv.getUint16(off + 32, true), localOff = dv.getUint32(off + 42, true);
+      var name = new TextDecoder().decode(bytes.subarray(off + 46, off + 46 + nameLen));
+      var lNameLen = dv.getUint16(localOff + 26, true), lExtraLen = dv.getUint16(localOff + 28, true);
+      var dataStart = localOff + 30 + lNameLen + lExtraLen;
+      entries[name] = { method: method, data: bytes.subarray(dataStart, dataStart + compSize) };
+      off += 46 + nameLen + extraLen + commentLen;
+    }
+    return entries;
+  }
+  function xmlText(xml) {
+    return xml.replace(/<[^>]+>/g, "")
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'").replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(+d); })
+      .replace(/&amp;/g, "&");
+  }
+  function colIndex(ref) {
+    var letters = ref.replace(/[^A-Z]/gi, "").toUpperCase(), n = 0;
+    for (var i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
+    return n - 1;
+  }
+  function parseXLSX(bytes, inflateRaw) {
+    return Promise.resolve().then(function () { return parseXLSXInner(bytes, inflateRaw); });
+  }
+  function parseXLSXInner(bytes, inflateRaw) {
+    var entries = readZipEntries(bytes);
+    function get(name) {
+      var e = entries[name];
+      if (!e) return Promise.resolve(null);
+      if (e.method === 0) return Promise.resolve(new TextDecoder().decode(e.data));
+      if (e.method !== 8) return Promise.reject(new Error("unsupported zip compression in xlsx"));
+      return Promise.resolve(inflateRaw(e.data)).then(function (out) {
+        return new TextDecoder().decode(out);
+      });
+    }
+    var sheetName = Object.keys(entries).filter(function (n) {
+      return /^xl\/worksheets\/sheet\d+\.xml$/.test(n);
+    }).sort()[0];
+    if (!sheetName) return Promise.reject(new Error("no worksheet found in xlsx"));
+    return Promise.all([get("xl/sharedStrings.xml"), get(sheetName)]).then(function (parts) {
+      var shared = [];
+      if (parts[0]) {
+        var sis = parts[0].match(/<si>[\s\S]*?<\/si>/g) || [];
+        shared = sis.map(function (si) {
+          var ts = si.match(/<t[^>]*>[\s\S]*?<\/t>/g) || [];
+          return ts.map(xmlText).join("");
+        });
+      }
+      var rowsXml = parts[1].match(/<row[^>]*>[\s\S]*?<\/row>/g) || [];
+      var grid = rowsXml.map(function (rowXml) {
+        var cells = [], cellRe = /<c\s+([^>]*)>([\s\S]*?)<\/c>|<c\s+([^>]*)\/>/g, m;
+        while ((m = cellRe.exec(rowXml)) !== null) {
+          var attrs = m[1] || m[3] || "", inner = m[2] || "";
+          var ref = (attrs.match(/r="([A-Z]+\d+)"/) || [])[1] || "";
+          var type = (attrs.match(/t="(\w+)"/) || [])[1] || "";
+          var idx = ref ? colIndex(ref) : cells.length, val = "";
+          if (type === "s") { var v = (inner.match(/<v>([\s\S]*?)<\/v>/) || [])[1]; val = shared[+v] || ""; }
+          else if (type === "inlineStr") { var ts = inner.match(/<t[^>]*>[\s\S]*?<\/t>/g) || []; val = ts.map(xmlText).join(""); }
+          else { var vv = (inner.match(/<v>([\s\S]*?)<\/v>/) || [])[1]; val = vv !== undefined ? xmlText(vv) : ""; }
+          cells[idx] = val;
+        }
+        for (var i = 0; i < cells.length; i++) if (cells[i] === undefined) cells[i] = "";
+        return cells;
+      }).filter(function (r) { return r.some(function (c) { return String(c).trim() !== ""; }); });
+      if (!grid.length) return { headers: [], records: [], csv: "" };
+      var headers = grid[0].map(function (h) { return String(h).trim(); });
+      var records = grid.slice(1).map(function (r) {
+        var o = {}; headers.forEach(function (h, i) { o[h] = r[i] !== undefined ? String(r[i]).trim() : ""; }); return o;
+      });
+      var csv = toCSV(headers, records);
+      return { headers: headers, records: records, csv: csv };
+    });
+  }
+
+  /* == Schedule simulation (labelled, not a real scheduler) == */
+  function nextRuns(fromISO, intervalHours, count) {
+    var t = new Date(fromISO).getTime(), out = [];
+    for (var i = 1; i <= count; i++) out.push(new Date(t + i * intervalHours * 3600000).toISOString());
+    return out;
+  }
+
+  var api = { parseCSV: parseCSV, toCSV: toCSV, safeCell: safeCell, mapColumns: mapColumns,
+    resolveMapping: resolveMapping, normalizeSKU: normalizeSKU, skuSimilarity: skuSimilarity,
+    nameSimilarity: nameSimilarity, matchRow: matchRow, parsePrice: parsePrice, marginPct: marginPct,
+    pctChange: pctChange, normalizeUnit: normalizeUnit, parseUnit: parseUnit, parseCatalog: parseCatalog,
+    validateRow: validateRow, blockingIssues: blockingIssues, exportable: exportable,
+    approveRow: approveRow, applyCorrection: applyCorrection, duplicateLinesFor: duplicateLinesFor, revalidateAll: revalidateAll, effectivePrice: effectivePrice,
+    currencyConvertedPrice: currencyConvertedPrice, hasValidFx: hasValidFx, hasValidUnitConversion: hasValidUnitConversion, rowKey: rowKey, shopifySelection: shopifySelection,
+    processFeed: processFeed, importKey: importKey, hashText: hashText,
+    approvedRows: approvedRows, exportPreview: exportPreview, buildImportCSV: buildImportCSV,
+    buildShopifyCSV: buildShopifyCSV, buildAuditReport: buildAuditReport,
+    compareSuppliers: compareSuppliers, historyFor: historyFor, parseXLSX: parseXLSX,
+    nextRuns: nextRuns, BLOCKING: BLOCKING, BASE_CURRENCY: BASE_CURRENCY,
+    TARGET_MARGIN_PCT: TARGET_MARGIN_PCT, PRICE_CHANGE_ALERT_PCT: PRICE_CHANGE_ALERT_PCT };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  global.SupplySync = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>/* Synthetic demo data for SupplySync Intelligence. All companies, SKUs and prices are fictional. */
+(function (global) {
+  "use strict";
+  var CATALOG = [
+    { sku: "KB-1001", name: "Aurora Wireless Keyboard", category: "Peripherals", sellPrice: 49.99, unit: "each" },
+    { sku: "MS-2002", name: "Precision Wireless Mouse", category: "Peripherals", sellPrice: 29.99, unit: "each" },
+    { sku: "MN-3010", name: "VisionPro 27 inch Monitor", category: "Displays", sellPrice: 219.00, unit: "each" },
+    { sku: "HD-4015", name: "SonicMax Noise Cancelling Headphones", category: "Audio", sellPrice: 129.00, unit: "each" },
+    { sku: "CB-5020", name: "Braided USB-C Cable 2m", category: "Accessories", sellPrice: 14.99, unit: "each" },
+    { sku: "DK-6030", name: "Aluminium Laptop Stand", category: "Accessories", sellPrice: 39.99, unit: "each" },
+    { sku: "CH-7040", name: "ErgoFlow Office Chair", category: "Furniture", sellPrice: 249.00, unit: "each" },
+    { sku: "PR-8050", name: "PrintJet Colour Printer", category: "Printers", sellPrice: 179.00, unit: "each" }
+  ];
+
+  /* Supplier-specific recorded cost history, oldest first.
+     Key is "Supplier|SKU". One supplier's history is never used to
+     judge another supplier's offer. */
+  var PRICE_HISTORY = {
+    "Apex Wholesale|KB-1001": [{ date: "2026-10-01", price: 31.00, currency: "USD", unit: "each" }, { date: "2026-11-01", price: 30.50, currency: "USD", unit: "each" }, { date: "2026-12-01", price: 30.00, currency: "USD", unit: "each" }],
+    "Apex Wholesale|MS-2002": [{ date: "2026-10-01", price: 17.50, currency: "USD", unit: "each" }, { date: "2026-11-01", price: 17.00, currency: "USD", unit: "each" }, { date: "2026-12-01", price: 16.80, currency: "USD", unit: "each" }],
+    "Apex Wholesale|MN-3010": [{ date: "2026-10-01", price: 150.00, currency: "USD", unit: "each" }, { date: "2026-11-01", price: 148.00, currency: "USD", unit: "each" }, { date: "2026-12-01", price: 145.00, currency: "USD", unit: "each" }],
+    "Apex Wholesale|HD-4015": [{ date: "2026-10-01", price: 82.00, currency: "USD", unit: "each" }, { date: "2026-11-01", price: 80.00, currency: "USD", unit: "each" }, { date: "2026-12-01", price: 78.00, currency: "USD", unit: "each" }],
+    "Apex Wholesale|CB-5020": [{ date: "2026-10-01", price: 6.20, currency: "USD", unit: "each" }, { date: "2026-11-01", price: 6.00, currency: "USD", unit: "each" }, { date: "2026-12-01", price: 5.90, currency: "USD", unit: "each" }],
+    "Apex Wholesale|DK-6030": [{ date: "2026-10-01", price: 24.00, currency: "USD", unit: "each" }, { date: "2026-11-01", price: 23.50, currency: "USD", unit: "each" }, { date: "2026-12-01", price: 23.00, currency: "USD", unit: "each" }],
+    "Apex Wholesale|CH-7040": [{ date: "2026-10-01", price: 165.00, currency: "USD", unit: "each" }, { date: "2026-11-01", price: 160.00, currency: "USD", unit: "each" }, { date: "2026-12-01", price: 158.00, currency: "USD", unit: "each" }],
+    "Apex Wholesale|PR-8050": [{ date: "2026-10-01", price: 125.00, currency: "USD", unit: "each" }, { date: "2026-11-01", price: 122.00, currency: "USD", unit: "each" }, { date: "2026-12-01", price: 120.00, currency: "USD", unit: "each" }]
+  };
+
+  var FEEDS = {
+    "Apex Wholesale": [
+      "SKU,Product Name,Unit Price,Currency,Pack",
+      "KB-1001,Aurora Wireless Keyboard,29.50,USD,each",
+      "MS-2002,Precision Wireless Mouse,18.90,USD,each",
+      "MN-3010,VisionPro 27 inch Monitor,141.00,USD,each",
+      "HD-4015,SonicMax Noise Cancelling Headphones,74.00,USD,each",
+      "CB-5020,Braided USB-C Cable 2m,5.75,USD,each",
+      "CB-5020,Braided USB-C Cable 2m,5.75,USD,each",
+      "DK-6030,Aluminium Laptop Stand,,USD,each",
+      "XX-9999,Unknown Gadget Deluxe,12.00,USD,each"
+    ].join("\n"),
+    "NordSupply GmbH": [
+      "Article No,Description,Price,Currency,UOM",
+      "KB1001,Aurora Wireless Keyboard,27.90,EUR,each",
+      "MS-2002,Precision Wireless Mouse,15.40,EUR,each",
+      "CH-7040,ErgoFlow Office Chair,142.00,EUR,each",
+      "PR-8050,PrintJet Colour Printer,108.00,EUR,each"
+    ].join("\n"),
+    "BrightMart Distribution": [
+      "item_code,title,cost,ccy,uom",
+      "KB-100I,Aurora Wireless Keyboard,28.75,USD,each",
+      "HD-4015,SonicMax Headphones NC,71.50,USD,each",
+      "CB-5020,Braided USB-C Cable 2m,66.00,USD,case of 12",
+      "DK-6030,Aluminium Laptop Stand,22.40,USD,each",
+      "MN-3010,VisionPro 27 inch Monitor,152.00,USD,each",
+      ",Mystery Item No Code,9.99,USD,each"
+    ].join("\n")
+  };
+
+  var api = { CATALOG: CATALOG, PRICE_HISTORY: PRICE_HISTORY, FEEDS: FEEDS };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  global.SupplySyncData = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function(){
+"use strict";
+var C=window.SupplySync,D=window.SupplySyncData;
+var LS_KEY="supplysync-demo-v2";
+var state={results:[],audit:[],seq:0,catalog:D.CATALOG,importKeys:{},batches:[],mappingOverride:null,shopifySelection:{}};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(v){return v==null?"-":"$"+Number(v).toFixed(2)}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify({results:state.results,audit:state.audit,seq:state.seq,catalog:state.catalog,importKeys:state.importKeys,batches:state.batches,shopifySelection:state.shopifySelection}))}catch(e){}}
+function restore(){try{var raw=localStorage.getItem(LS_KEY);if(!raw)return false;var s=JSON.parse(raw);
+ if(!s||!Array.isArray(s.results))return false;
+ state.results=s.results;state.audit=s.audit||[];state.seq=s.seq||state.results.length;
+ state.catalog=s.catalog&&s.catalog.length?s.catalog:D.CATALOG;
+ state.importKeys=s.importKeys||{};state.batches=s.batches||[];state.shopifySelection=s.shopifySelection||{};
+ state.results.forEach(function(r){delete r.convertedPrice;
+  if(r.unitConverted&&!r.confirmedPackSize)r.confirmedPackSize=r.packSize||null});
+ return true}catch(e){return false}}
+function log(action,detail){state.audit.push({time:new Date().toLocaleTimeString(),action:action,detail:detail});save();renderAudit()}
+function renderAudit(){$("auditOut").textContent=state.audit.length?state.audit.map(function(a){return a.time+"  "+a.action+"  "+a.detail}).join("\n"):"No activity yet.";
+ $("batchOut").innerHTML=state.batches.length?"<table><thead><tr><th>When</th><th>Supplier</th><th>Rows</th><th>Approved</th><th>Review</th></tr></thead><tbody>"+
+ state.batches.map(function(b){return "<tr><td>"+esc(b.when)+"</td><td>"+esc(b.supplier)+"</td><td>"+b.total+"</td><td>"+b.approved+"</td><td>"+b.review+"</td></tr>"}).join("")+"</tbody></table>":'<div class="empty">No batches processed yet.</div>'}
+function msg(id,text,ok){$(id).innerHTML=text?'<div class="msg '+(ok?"ok":"err")+'" role="status">'+esc(text)+"</div>":""}
+function counts(){return{total:state.results.length,
+ approved:state.results.filter(function(r){return r.decision==="approved"}).length,
+ review:state.results.filter(function(r){return r.decision==="review"}).length,
+ rejected:state.results.filter(function(r){return r.decision==="rejected"}).length,
+ price:state.results.filter(function(r){return r.issues.some(function(i){return i.type==="price change"})}).length}}
+function renderKpis(){var c=counts();
+ $("kpis").innerHTML=[["Rows processed",c.total,""],["Approved",c.approved,"good"],["In exception review",c.review,"alert"],["Rejected",c.rejected,""],["Price changes flagged",c.price,"alert"]]
+ .map(function(k){return '<div class="kpi '+k[2]+'"><b>'+k[1]+'</b><span>'+k[0]+'</span></div>'}).join("");
+ var prev=C.exportPreview(state.results,state.catalog);
+ var shop=C.shopifySelection(state.results,state.catalog,state.shopifySelection);
+ $("exportNote").textContent=prev.included.length+" row(s) pass export validation for the import CSV. "+
+  shop.included.length+" selected offer(s) will export to Shopify, one per SKU."+
+  (shop.excluded.length?" "+shop.excluded.length+" selected offer(s) held back: "+shop.excluded.map(function(x){return x.reason}).join("; ")+".":"")+
+  (prev.excluded.length?" "+prev.excluded.length+" approved row(s) are excluded, see below.":"");
+ $("exportPreviewOut").innerHTML=(prev.included.length||prev.excluded.length)?
+  "<table><thead><tr><th>SKU</th><th>Supplier</th><th>Cost USD</th><th>Export</th><th>Shopify offer</th></tr></thead><tbody>"+
+  prev.included.map(function(r){var key=C.rowKey(r);
+   return "<tr><td>"+esc(r.catalogSku)+"</td><td>"+esc(r.supplier)+"</td><td>"+C.effectivePrice(r).toFixed(2)+'</td><td><span class="tag ok">included</span></td><td><label style="font-weight:400"><input type="radio" name="shopify-'+esc(r.catalogSku)+'" data-shopify="'+esc(r.catalogSku)+'" value="'+esc(key)+'"'+(state.shopifySelection[r.catalogSku]===key?" checked":"")+"> use for Shopify</label></td></tr>"}).join("")+
+  prev.excluded.map(function(x){return "<tr><td>"+esc(x.row.catalogSku||x.row.sku)+"</td><td>"+esc(x.row.supplier)+"</td><td>-</td><td><span class='tag bad'>excluded: "+esc(x.reason)+"</span></td><td>-</td></tr>"}).join("")+
+  "</tbody></table>":'<div class="empty">Nothing to export yet.</div>';
+ Array.prototype.forEach.call(document.querySelectorAll("[data-shopify]"),function(el){
+  el.onchange=function(){state.shopifySelection[el.getAttribute("data-shopify")]=el.value;
+   log("shopify offer selected",el.getAttribute("data-shopify"));save();renderKpis()}})}
+var BLOCKING=C.BLOCKING;
+function issueHtml(r){return r.issues.length?r.issues.map(function(i){
+ var bad=BLOCKING.indexOf(i.type)!==-1;
+ return '<span class="issue'+(bad?" bad":"")+'">'+esc(i.type)+": "+esc(i.detail)+"</span>"}).join(""):'<span class="issue" style="color:var(--ok)">no issues</span>'}
+function statusTag(r){
+ if(r.decision==="approved")return '<span class="tag ok">approved</span>';
+ if(r.decision==="rejected")return '<span class="tag bad">rejected</span>';
+ return '<span class="tag warn">in review</span>'}
+function renderResults(){
+ var f=$("filterSel").value,q=$("searchInput").value.toLowerCase();
+ var rows=state.results.filter(function(r){
+  if(f==="price"&&!r.issues.some(function(i){return i.type==="price change"}))return false;
+  if(f!=="all"&&f!=="price"&&r.decision!==f)return false;
+  if(q&&(r.sku+" "+r.name+" "+r.catalogSku+" "+(r.suggestedSku||"")).toLowerCase().indexOf(q)===-1)return false;
+  return true});
+ if(!state.results.length){$("resultsOut").innerHTML='<div class="empty">No feed processed yet. Load a sample supplier above.</div>';return}
+ if(!rows.length){$("resultsOut").innerHTML='<div class="empty">No rows match this filter.</div>';return}
+ $("resultsOut").innerHTML="<table><thead><tr><th>Supplier / line</th><th>Feed SKU</th><th>Catalog product</th><th>Match</th><th>Cost</th><th>Change</th><th>Margin</th><th>Issues</th><th>Status</th></tr></thead><tbody>"+
+ rows.map(function(r){return "<tr><td>"+esc(r.supplier)+"<br>line "+r.line+"</td><td>"+esc(r.sku||"(blank)")+"<br>"+esc(r.name)+"</td><td>"+
+  (r.catalogSku?esc(r.catalogSku)+"<br>"+esc(r.product?r.product.name:""):"not mapped"+(r.suggestedSku?"<br>suggested: "+esc(r.suggestedSku):""))+
+  "</td><td>"+esc(r.match.method)+'<br><span class="conf">'+r.match.confidence+"%</span></td><td>"+
+  (r.price==null?"-":esc(r.currency||"(no currency)")+" "+r.price.toFixed(2))+
+  (C.effectivePrice(r)!=null&&(r.currency!=="USD"||r.unitConverted)?"<br>USD "+C.effectivePrice(r).toFixed(2)+(r.unitConverted?" per each":" converted"):"")+"<br>"+esc(r.unit||"(no unit)")+"</td><td>"+
+  (r.priceChange==null?"-":(r.priceChange>0?"+":"")+r.priceChange+"%")+"</td><td>"+(r.margin==null?"-":r.margin+"%")+"</td><td>"+issueHtml(r)+"</td><td>"+statusTag(r)+"</td></tr>"}).join("")+"</tbody></table>"}
+function catalogOptions(selected){
+ return '<option value="">Choose catalog product</option>'+state.catalog.map(function(p){
+  return '<option value="'+esc(p.sku)+'"'+(p.sku===selected?" selected":"")+">"+esc(p.sku)+" "+esc(p.name)+"</option>"}).join("")}
+function renderExceptions(){
+ var rows=state.results.filter(function(r){return r.decision==="review"});
+ if(!rows.length){$("exceptionsOut").innerHTML='<div class="empty">Exception queue is empty.</div>';return}
+ $("exceptionsOut").innerHTML=rows.map(function(r){
+  var blockers=C.blockingIssues(r);
+  return '<details data-row="'+r.id+'"><summary>'+esc(r.supplier)+" line "+r.line+": "+esc(r.sku||"(blank)")+" "+esc(r.name)+
+   " ("+blockers.length+" blocking)</summary>"+
+   "<p>"+issueHtml(r)+"</p>"+
+   '<div class="corr">'+
+   '<div><label>Feed SKU</label><input type="text" data-f="sku" value="'+esc(r.sku)+'"></div>'+
+   '<div><label>Product name</label><input type="text" data-f="name" value="'+esc(r.name)+'"></div>'+
+   '<div><label>Price</label><input type="text" data-f="priceRaw" value="'+esc(r.priceRaw)+'"></div>'+
+   '<div><label>Currency</label><input type="text" data-f="currency" value="'+esc(r.currency)+'" placeholder="USD"></div>'+
+   '<div><label>Unit</label><input type="text" data-f="unit" value="'+esc(r.unit)+'" placeholder="each"></div>'+
+   '<div><label>Map to catalog product</label><select data-f="catalogSku">'+catalogOptions(r.catalogSku||r.suggestedSku)+"</select></div>"+
+   '<div><label>Conversion rate to USD</label><input type="text" data-f="fxRate" value="'+esc(r.fxRate||"")+'" placeholder="1.08"></div>'+
+   '<div><label>Rate source</label><input type="text" data-f="fxSource" value="'+esc(r.fxSource||"")+'" placeholder="Bank rate 2026-12-26"></div>'+
+   '<div><label>Pack size</label><input type="text" data-f="packSize" value="'+esc(r.packSize||"")+'" placeholder="12"></div>'+
+   '<div><label>Pack price</label><label style="font-weight:400"><input type="checkbox" data-f="confirmUnitConversion"> convert to per-each</label></div>'+
+   "</div>"+
+   '<div class="row" style="margin-top:12px"><button class="btn small" data-correct="'+r.id+'">Apply correction</button>'+
+   '<button class="btn small" data-approve="'+r.id+'">Approve</button>'+
+   '<button class="btn small reject" data-reject="'+r.id+'">Reject</button></div>'+
+   '<div data-msg="'+r.id+'"></div></details>'}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-correct]"),function(b){b.onclick=function(){correct(+b.getAttribute("data-correct"))}});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-approve]"),function(b){b.onclick=function(){approve(+b.getAttribute("data-approve"))}});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-reject]"),function(b){b.onclick=function(){reject(+b.getAttribute("data-reject"))}})}
+function rowById(id){return state.results.filter(function(x){return x.id===id})[0]}
+function correct(id){
+ var r=rowById(id),box=document.querySelector('details[data-row="'+id+'"]'),patch={};
+ Array.prototype.forEach.call(box.querySelectorAll("[data-f]"),function(el){
+  var f=el.getAttribute("data-f");
+  patch[f]=el.type==="checkbox"?el.checked:el.value});
+ if(!patch.catalogSku)delete patch.catalogSku;
+ var out=C.applyCorrection(r,patch,state.catalog,D.PRICE_HISTORY,C.duplicateLinesFor(state.results,r));
+ if(!out.ok){box.querySelector('[data-msg="'+id+'"]').innerHTML='<div class="msg err">'+esc(out.reason)+"</div>";return}
+ log("exception corrected",r.supplier+" line "+r.line+": "+(out.notes.join("; ")||"no change")+
+  (out.blocking.length?". Still blocking: "+out.blocking.map(function(i){return i.type}).join(", "):". Ready to approve."));
+ save();renderAll();
+ var nb=document.querySelector('details[data-row="'+id+'"]');
+ if(nb){nb.open=true;nb.querySelector('[data-msg="'+id+'"]').innerHTML='<div class="msg ok">Correction applied.'+
+  (out.blocking.length?" Still blocking: "+esc(out.blocking.map(function(i){return i.type}).join(", ")):" Ready to approve.")+"</div>"}}
+function approve(id){
+ var r=rowById(id);
+ var out=C.approveRow(r,state.catalog,D.PRICE_HISTORY,C.duplicateLinesFor(state.results,r));
+ if(!out.ok){var box=document.querySelector('details[data-row="'+id+'"]');
+  if(box){box.open=true;box.querySelector('[data-msg="'+id+'"]').innerHTML='<div class="msg err">'+esc(out.reason)+"</div>"}
+  log("approval blocked",r.supplier+" line "+r.line+": "+out.reason);return}
+ log("exception approved",r.supplier+" line "+r.line+" "+r.sku+" -> "+r.catalogSku);
+ save();renderAll()}
+function reject(id){
+ var r=rowById(id);r.decision="rejected";
+ C.revalidateAll(state.results,state.catalog,D.PRICE_HISTORY);
+ log("exception rejected",r.supplier+" line "+r.line+" "+(r.sku||"(blank)"));
+ save();renderAll()}
+function renderCompare(){
+ var groups=C.compareSuppliers(state.results,state.catalog);
+ if(!groups.length){$("compareOut").innerHTML='<div class="empty">Process a feed to compare suppliers.</div>';return}
+ $("compareOut").innerHTML="<table><thead><tr><th>Product</th><th>Ranked offers</th><th>Excluded</th><th>Best</th></tr></thead><tbody>"+
+ groups.map(function(g){return "<tr><td>"+esc(g.sku)+"<br>"+esc(g.name)+"</td><td>"+
+  (g.offers.length?g.offers.map(function(o){return esc(o.supplier)+": USD "+o.price.toFixed(2)}).join("<br>"):"none")+"</td><td>"+
+  (g.excluded.length?g.excluded.map(function(o){return esc(o.supplier)+": "+esc(o.currency||"?")+" "+(o.price==null?"-":o.price.toFixed(2))+" ("+esc(o.reason)+")"}).join("<br>"):"none")+"</td><td>"+
+  (g.best?esc(g.best.supplier)+"<br>"+money(g.best.price):"no comparable offer")+"</td></tr>"}).join("")+"</tbody></table>"}
+function renderHistory(){
+ var sku=$("historySel").value,supplier=$("historySupplier").value;
+ var hist=C.historyFor(D.PRICE_HISTORY,supplier,sku).slice();
+ var offers=state.results.filter(function(r){return r.supplier===supplier&&r.catalogSku===sku&&C.exportable(r,state.catalog)});
+ if(offers.length)hist.push({date:"newest approved offer",price:Math.min.apply(null,offers.map(function(r){return C.effectivePrice(r)})),isNew:true});
+ if(!hist.length){$("historyOut").innerHTML='<div class="empty">No recorded history for this supplier and product.</div>';return}
+ var max=Math.max.apply(null,hist.map(function(h){return h.price}));
+ $("historyOut").innerHTML=hist.map(function(h){return '<div class="bar-row"><span>'+esc(h.date)+'</span><span class="bar"><i class="'+(h.isNew?"new":"")+'" style="width:'+Math.round(h.price/max*100)+'%"></i></span><span>'+money(h.price)+"</span></div>"}).join("")}
+function renderMapping(headers,supplier){
+ var resolved=C.resolveMapping(headers,state.mappingOverride);
+ var fields=["sku","name","price","currency","unit"];
+ $("mappingOut").innerHTML="<h3>Column mapping for "+esc(supplier)+" (editable)</h3>"+
+  (resolved.errors.length?'<div class="msg err">'+esc(resolved.errors.join("; "))+"</div>":"")+
+  "<table><thead><tr><th>Field</th><th>Feed column</th><th>Auto confidence</th></tr></thead><tbody>"+
+  fields.map(function(f){return "<tr><td>"+f+'</td><td><select data-map="'+f+'"><option value="">(not mapped)</option>'+
+   headers.map(function(h){return '<option value="'+esc(h)+'"'+(resolved.mapping[f].column===h?" selected":"")+">"+esc(h)+"</option>"}).join("")+
+   "</select></td><td class='conf'>"+resolved.mapping[f].confidence+"%</td></tr>"}).join("")+"</tbody></table>"+
+  '<p class="hint">Change a column, then click Process feed again. Required: sku and price.</p>';
+ Array.prototype.forEach.call(document.querySelectorAll("[data-map]"),function(sel){
+  sel.onchange=function(){state.mappingOverride=state.mappingOverride||{};
+   state.mappingOverride[sel.getAttribute("data-map")]=sel.value||null;
+   renderMapping(headers,supplier)}})}
+function process(supplier,csv,quiet){
+ if(!csv.trim()){msg("ingestMsg","Paste or load a feed first.",false);return false}
+ var parsed=C.parseCSV(csv);
+ renderMapping(parsed.headers,supplier);
+ var out=C.processFeed(supplier,csv,state.catalog,D.PRICE_HISTORY,
+  {mappingOverride:state.mappingOverride,existingImportKeys:state.importKeys});
+ out.audit.forEach(function(a){state.audit.push({time:new Date().toLocaleTimeString(),action:a.action,detail:supplier+": "+a.detail})});
+ if(out.duplicateImport){
+  if(!quiet)msg("ingestMsg","This exact feed from "+supplier+" was already imported. No duplicate rows added.",true);
+  save();renderAll();return false}
+ state.importKeys[out.importKey]=true;
+ out.results.forEach(function(r){r.id=++state.seq;state.results.push(r)});
+ state.batches.push({when:new Date().toLocaleString(),supplier:supplier,total:out.summary.total,
+  approved:out.summary.approved,review:out.summary.review});
+ if(out.mappingErrors.length)msg("ingestMsg","Mapping problem: "+out.mappingErrors.join("; ")+". Rows are held in review.",false);
+ else if(!quiet)msg("ingestMsg",supplier+": "+out.summary.approved+" approved, "+out.summary.review+" in exception review.",true);
+ save();renderAll();return true}
+function renderCatalog(){
+ $("catalogNote").textContent="Current catalog: "+state.catalog.length+" products. Uploading a new catalog clears processed rows so matches stay honest.";
+ $("historySel").innerHTML=state.catalog.map(function(p){return '<option value="'+esc(p.sku)+'">'+esc(p.sku)+" "+esc(p.name)+"</option>"}).join("");
+ var suppliers={};Object.keys(D.FEEDS).forEach(function(n){suppliers[n]=1});
+ state.results.forEach(function(r){suppliers[r.supplier]=1});
+ var cur=$("historySupplier").value;
+ $("historySupplier").innerHTML=Object.keys(suppliers).map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+"</option>"}).join("");
+ if(cur&&suppliers[cur])$("historySupplier").value=cur}
+function renderAll(){renderCatalog();renderKpis();renderResults();renderExceptions();renderCompare();renderHistory();renderAudit()}
+function download(name,text,type){
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:type||"text/csv"}));a.download=name;
+ document.body.appendChild(a);a.click();a.remove();log("export downloaded",name)}
+function inflateRawBrowser(bytes){
+ if(typeof DecompressionStream==="undefined")return Promise.reject(new Error("this browser cannot unzip .xlsx, use CSV"));
+ var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+ return new Response(stream).arrayBuffer().then(function(buf){return new Uint8Array(buf)})}
+/* wiring */
+Object.keys(D.FEEDS).forEach(function(name){
+ var b=document.createElement("button");b.className="btn secondary small";b.textContent="Load "+name;
+ b.onclick=function(){$("supplierName").value=name;$("csvInput").value=D.FEEDS[name];state.mappingOverride=null;
+  renderMapping(C.parseCSV(D.FEEDS[name]).headers,name);log("sample loaded",name)};
+ $("sampleButtons").appendChild(b)});
+$("csvInput").value=D.FEEDS["Apex Wholesale"];
+$("fileInput").onchange=function(){var f=this.files[0];if(!f)return;
+ if(/\.xls$/i.test(f.name)){msg("ingestMsg","Legacy .xls is not supported. Save as .xlsx or CSV.",false);return}
+ if(/\.xlsx$/i.test(f.name)){
+  f.arrayBuffer().then(function(buf){return C.parseXLSX(new Uint8Array(buf),inflateRawBrowser)})
+  .then(function(out){$("csvInput").value=out.csv;state.mappingOverride=null;
+   renderMapping(out.headers,$("supplierName").value);msg("ingestMsg","Excel file read: "+out.records.length+" rows from the first worksheet. Check the mapping, then process.",true);
+   log("excel file loaded",f.name+", "+out.records.length+" rows")})
+  .catch(function(e){msg("ingestMsg","Could not read Excel file: "+e.message,false)});return}
+ var reader=new FileReader();reader.onload=function(){$("csvInput").value=String(reader.result);
+  state.mappingOverride=null;renderMapping(C.parseCSV($("csvInput").value).headers,$("supplierName").value);
+  log("file loaded",f.name)};reader.readAsText(f)};
+$("processBtn").onclick=function(){process($("supplierName").value.trim()||"Unnamed supplier",$("csvInput").value)};
+$("processAllBtn").onclick=function(){state.mappingOverride=null;
+ Object.keys(D.FEEDS).forEach(function(n){process(n,D.FEEDS[n],true)});
+ msg("ingestMsg","Sample suppliers processed. Already-imported feeds are skipped, not duplicated.",true)};
+$("resetBtn").onclick=function(){state.results=[];state.importKeys={};state.batches=[];state.seq=0;state.shopifySelection={};
+ $("mappingOut").innerHTML="";$("scheduleOut").innerHTML="";msg("ingestMsg","",true);
+ log("demo reset","processed rows cleared, catalog kept");save();renderAll()};
+$("clearSavedBtn").onclick=function(){try{localStorage.removeItem(LS_KEY)}catch(e){}
+ state={results:[],audit:[],seq:0,catalog:D.CATALOG,importKeys:{},batches:[],mappingOverride:null,shopifySelection:{}};
+ log("saved work cleared","browser storage emptied");renderAll()};
+function applyCatalog(text,source){
+ var out=C.parseCatalog(text);
+ if(!out.products.length){msg("catalogMsg","No valid catalog products. "+out.errors.join("; "),false);return}
+ state.catalog=out.products;state.results=[];state.importKeys={};state.batches=[];state.seq=0;state.shopifySelection={};
+ msg("catalogMsg","Catalog loaded from "+source+": "+out.products.length+" products."+
+  (out.errors.length?" Warnings: "+out.errors.join("; "):""),true);
+ log("catalog replaced",out.products.length+" products from "+source);save();renderAll()}
+$("catalogApplyBtn").onclick=function(){applyCatalog($("catalogInput").value,"paste")};
+$("catalogFile").onchange=function(){var f=this.files[0];if(!f)return;
+ var reader=new FileReader();reader.onload=function(){$("catalogInput").value=String(reader.result);
+  applyCatalog($("catalogInput").value,f.name)};reader.readAsText(f)};
+$("catalogSampleBtn").onclick=function(){state.catalog=D.CATALOG;state.results=[];state.importKeys={};state.batches=[];state.seq=0;state.shopifySelection={};
+ msg("catalogMsg","Sample catalog restored.",true);log("catalog restored","sample catalog");save();renderAll()};
+$("filterSel").onchange=renderResults;$("searchInput").oninput=renderResults;
+$("exportImportBtn").onclick=function(){download("supplysync-import.csv",C.buildImportCSV(state.results,state.catalog))};
+$("exportShopifyBtn").onclick=function(){download("supplysync-shopify.csv",C.buildShopifyCSV(state.results,state.catalog,state.shopifySelection))};
+$("auditDownloadBtn").onclick=function(){download("supplysync-audit-report.md",C.buildAuditReport(state),"text/markdown")};
+$("scheduleBtn").onclick=function(){
+ var hours=+$("intervalSel").value,runs=C.nextRuns(new Date().toISOString(),hours,3);
+ $("scheduleOut").innerHTML="<p class='hint'>Simulated schedule, every "+hours+" hours. Next runs:</p><ul>"+
+ runs.map(function(r){return "<li>"+esc(new Date(r).toLocaleString())+" (simulated)</li>"}).join("")+"</ul>";
+ log("schedule simulated","every "+hours+" hours, 3 next runs shown")};
+$("historySel").onchange=renderHistory;$("historySupplier").onchange=renderHistory;
+var restored=restore();
+renderMapping(C.parseCSV($("csvInput").value).headers,"Apex Wholesale");
+if(restored&&state.results.length){log("saved work restored",state.results.length+" rows from this browser");renderAll()}
+else{log("demo opened","concept demo, synthetic data, sample feeds preloaded");
+ Object.keys(D.FEEDS).forEach(function(n){process(n,D.FEEDS[n],true)});renderAll()}
+})();
+</script>
+</body>
+</html>

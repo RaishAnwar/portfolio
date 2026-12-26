@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowGuard Ops: workflow reliability and recovery (concept demo)</title>
+<style>
+:root{--ink:#12161c;--panel:#1a2029;--panel2:#222b38;--line:#33405260;--line2:#334052;--text:#e9edf3;--muted:#9fb0c3;--red:#e05a52;--amber:#e2a93d;--green:#42b573;--blue:#55a7e8;--paper:#f4f1ea;--dark:#2b333f}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--ink);color:var(--text);line-height:1.45;overflow-x:hidden}
+header{background:var(--paper);color:var(--ink);padding:26px 20px 20px}
+.wrap{max-width:1180px;margin:0 auto}header .wrap{padding:0 4px}
+.grid>*{min-width:0}.card{min-width:0;overflow:hidden}
+header h1{margin:8px 0 0;font-size:32px;letter-spacing:-.5px}header p{margin:8px 0 0;max-width:860px;color:#3c434d}
+.badge{display:inline-block;background:var(--ink);color:var(--paper);font:600 11px ui-monospace,monospace;padding:3px 8px;border-radius:3px;text-transform:uppercase;letter-spacing:1px}
+nav{position:sticky;top:0;background:var(--ink);border-bottom:1px solid var(--line2);z-index:5}
+nav .wrap{display:flex;gap:4px;flex-wrap:wrap;padding:8px 16px}
+nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;padding:6px 10px;border-radius:5px}
+nav a:hover{color:var(--text);background:var(--panel2)}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:9px;padding:18px;margin-bottom:14px;scroll-margin-top:56px}
+.card h2{margin:0 0 6px;font-size:17px}.card h3{margin:16px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:9px 12px;cursor:pointer;font-size:13px;text-align:left}
+button:hover{border-color:var(--blue)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.primary{background:var(--blue);color:#0b1520;font-weight:700;border-color:var(--blue)}
+.scen{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:600px){.scen{grid-template-columns:1fr}}
+.scen b{display:block;font-size:13px}.scen span{color:var(--muted);font-size:12px}
+label{font-size:12px;color:var(--muted);display:block;margin:8px 0 3px}
+input[type=number],input[type=text],select,textarea{background:var(--ink);color:var(--text);border:1px solid var(--line2);border-radius:5px;padding:7px}
+input[type=number]{width:115px}textarea{width:100%;font:12.5px ui-monospace,monospace;min-height:74px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}th,td{padding:7px 8px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+tr[data-id],tr[data-inc]{cursor:pointer}tr.sel{background:var(--panel2)}
+.pill{font:600 11px ui-monospace,monospace;padding:2px 7px;border-radius:20px;border:1px solid;white-space:nowrap}
+.succeeded,.recovered{color:var(--green);border-color:var(--green)}.dead_letter{color:var(--red);border-color:var(--red)}
+.duplicate_blocked,.paused{color:var(--amber);border-color:var(--amber)}.replayed{color:var(--blue);border-color:var(--blue)}
+.transient{color:var(--amber);border-color:var(--amber)}.permanent{color:var(--red);border-color:var(--red)}.unknown{color:#c792ea;border-color:#c792ea}
+.tl{font:12.5px ui-monospace,monospace}.tl div{padding:6px 0;border-bottom:1px dashed var(--line2)}
+.tl .t{color:var(--muted);display:inline-block;min-width:82px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--panel2);border-radius:7px;padding:11px}.stat b{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.muted{color:var(--muted);font-size:13px}.empty{color:var(--muted);font-size:13px;padding:10px 0}
+.dlqitem{border:1px solid var(--red);border-radius:7px;padding:12px;margin-bottom:10px;background:#1e1a1e}
+pre{background:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:10px;font:12px ui-monospace,monospace;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.err{color:var(--red);font-size:13px}.ok{color:var(--green);font-size:13px}
+footer{color:var(--muted);font-size:12px;max-width:1180px;margin:0 auto;padding:0 16px 34px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:13px}.kv dt{color:var(--muted)}.kv dd{margin:0}
+</style></head><body>
+<header><div class="wrap"><span class="badge">Concept demo</span>
+<h1>FlowGuard Ops</h1>
+<p>Workflow reliability and recovery for n8n automations. A sample run is preloaded below: eight failure scenarios, detected, contained and recovered on a simulated clock. Every external system is <b>simulated and labelled as simulated</b>. This is not production monitoring, and no live API, Slack or email traffic happens here.</p></div></header>
+<nav aria-label="Sections"><div class="wrap">
+<a href="#overview">Overview</a><a href="#scenarios">Scenarios</a><a href="#executions">Executions</a>
+<a href="#dlq">Dead-letter queue</a><a href="#incidents">Incidents</a><a href="#report">Report</a>
+</div></nav>
+<main>
+<section class="card" id="overview"><h2>Overview</h2>
+<p class="sub">Unique business events, deliveries and attempts are counted separately, so a blocked duplicate never inflates the success rate.</p>
+<div class="stats" id="stats"></div>
+<p class="muted" id="persistNote"></p></section>
+
+<section class="card" id="scenarios"><h2>Run a failure scenario</h2>
+<p class="sub">Each run adds to the history above. Duplicate deliveries, unknown outcomes and validation failures are contained, never blindly retried.</p>
+<div class="scen" id="scenarioBtns"></div>
+<div class="row" style="margin-top:12px"><button class="primary" id="runAll">Run all 8 scenarios</button>
+<button id="runUnknown">Run unknown-outcome variant (verification cannot confirm)</button>
+<button id="loadSample">Reload sample run</button><button id="reset">Clear history</button></div>
+<h3>Retry policy (applies to the next run)</h3>
+<div class="row">
+<div><label for="maxRetries">Max retries (0 to 5)</label><input type="number" id="maxRetries" value="3" min="0" max="5"></div>
+<div><label for="baseDelay">Base delay ms</label><input type="number" id="baseDelay" value="1000" min="100" step="100"></div>
+<div><label for="factor">Backoff factor</label><input type="number" id="factor" value="2" min="1" max="4" step="0.5"></div>
+<div><label for="maxDelay">Backoff cap ms</label><input type="number" id="maxDelay" value="30000" min="100" step="1000"></div>
+<div><label><input type="checkbox" id="notifySlack" checked> Slack alerts (simulated)</label>
+<label><input type="checkbox" id="notifyEmail"> Email alerts (simulated)</label></div>
+</div><p class="err" id="policyErrors" role="alert"></p>
+<p class="muted">Transient failures (429, 500, timeout before anything is applied) retry with exponential backoff. A 429 pauses for the full Retry-After instruction, even beyond the backoff cap. Permanent failures (invalid payload, 401) and unknown outcomes go to the dead-letter queue.</p>
+</section>
+
+<div class="grid">
+<section class="card" id="executions"><h2>Executions</h2><div class="tablewrap" id="execTable"></div>
+<h3>Investigation</h3><div id="detail"><p class="empty">Select an execution.</p></div>
+<h3>Timeline (simulated clock)</h3><div class="tl" id="timeline"></div></section>
+<div>
+<section class="card" id="dlq"><h2>Dead-letter queue</h2><div id="dlqList"></div>
+<p class="muted">One entry per business event. Replay is manual: confirm the fix, supply a corrected payload for validation failures, and record a verification result for unknown outcomes. A replay can fail, and the event then stays contained here.</p></section>
+<section class="card" id="incidents"><h2>Incidents</h2><div class="tablewrap" id="incidentTable"></div>
+<h3>Notifications sent (simulated)</h3><div id="notifications"></div></section>
+</div></div>
+
+<section class="card" id="report"><h2>Reliability report</h2>
+<p class="sub">Downloads contain the current history, with unique events, attempts, recovery rate and duplicate blocks reported separately.</p>
+<div class="row"><button id="exportCsv">Download report CSV</button>
+<button id="exportJson">Download report JSON</button></div></section>
+</main>
+<footer>FlowGuard Ops is an independently developed concept demo by Raish Anwar with synthetic data. Simulated integrations are labelled as simulated. History is stored only in this browser (localStorage). A paid build connects your real n8n instance, APIs, Slack or email, with credentials in your own accounts and a persistent idempotency store.</footer>
+<script>/* FlowGuard Ops core engine v2. Pure logic, runs in browser and Node.
+   Concept demo: every external call is SIMULATED. No real API, Slack or email traffic.
+   Design rules enforced here:
+   - Idempotency key is registered BEFORE processing, in state in_progress.
+     Duplicate deliveries are blocked whether the original succeeded, is still
+     in progress, failed into the DLQ, or ended with an unknown outcome.
+   - Confirmed success is distinguished from unknown outcome (action applied
+     server-side but response lost). Unknown outcomes are verified by key,
+     never blindly retried, so replay cannot double-fire.
+   - Validation failures need an operator-supplied corrected payload to replay.
+     Corrected business data is never fabricated.
+   - One DLQ entry and one open incident per business event, even after a
+     failed replay. Replay can fail and leaves the event contained. */
+(function (root) {
+  "use strict";
+
+  var TRANSIENT = { "429": true, "500": true, "502": true, "503": true, "timeout": true };
+  var PERMANENT = { "invalid_json": true, "validation": true, "401": true, "400": true, "404": true, "422": true };
+
+  function req(field, type) { return { field: field, type: type }; }
+  var SCENARIOS = [
+    { id: "rate_limit_429", name: "HTTP 429 rate limiting", workflow: "Lead sync to CRM",
+      description: "CRM API returns 429 twice with Retry-After, then accepts. The execution pauses for the full server instruction, never retries early.",
+      responses: [{ status: 429, retryAfterMs: 4000 }, { status: 429, retryAfterMs: 4000 }, { status: 200 }],
+      payload: { lead_id: "LD-1042", email: "ops@example.com" }, required: [req("lead_id", "string"), req("email", "email")] },
+    { id: "api_timeout", name: "API timeout (no action taken)", workflow: "Invoice push to accounting",
+      description: "Accounting API times out before applying anything, then responds. Safe to retry because the outcome is known: nothing was applied.",
+      responses: [{ status: "timeout" }, { status: 200 }],
+      payload: { invoice_id: "INV-778", amount: 420 }, required: [req("invoice_id", "string"), req("amount", "number")] },
+    { id: "timeout_after_success", name: "Timeout after success (unknown outcome)", workflow: "Payment capture",
+      description: "The charge is applied server-side but the response times out. FlowGuard marks the outcome unknown, verifies by idempotency key, and does not retry blindly.",
+      responses: [{ status: "timeout_after_success", verify: { found: true } }],
+      payload: { payment_id: "PAY-512", amount: 149 }, required: [req("payment_id", "string"), req("amount", "number")] },
+    { id: "server_500", name: "HTTP 500 server failure", workflow: "Order status update",
+      description: "Downstream returns 500 on every attempt. Retries exhaust and the event is contained in the dead-letter queue, once.",
+      responses: [{ status: 500 }, { status: 500 }, { status: 500 }, { status: 500 }, { status: 500 }, { status: 500 }],
+      payload: { order_id: "ORD-331", status: "shipped" }, required: [req("order_id", "string"), req("status", "string")] },
+    { id: "duplicate_webhook", name: "Duplicate webhook delivery", workflow: "Payment webhook handler",
+      description: "Same webhook delivered twice with the same idempotency key. Second delivery is blocked in any state, no duplicate external action.",
+      responses: [{ status: 200 }],
+      payload: { payment_id: "PAY-909", amount: 99 }, required: [req("payment_id", "string"), req("amount", "number")], deliveries: 2 },
+    { id: "invalid_json", name: "Invalid JSON payload", workflow: "Form intake webhook",
+      description: "Payload is not valid JSON. Rejected at validation, never retried. Replay requires the operator to supply corrected JSON.",
+      rawPayload: "{lead_id: LD-55, email: }", required: [req("lead_id", "string"), req("email", "email")], responses: [{ status: 200 }] },
+    { id: "missing_fields", name: "Missing or invalid required fields", workflow: "Booking confirmation sync",
+      description: "Required fields are absent, blank, null or the wrong type. Held for operator correction, never retried blindly.",
+      payload: { booking_id: "BK-12" }, required: [req("booking_id", "string"), req("guest_email", "email"), req("check_in", "date")], responses: [{ status: 200 }] },
+    { id: "expired_auth", name: "Expired authentication", workflow: "Calendar event creation",
+      description: "API returns 401. Retrying cannot fix credentials, so it goes to the dead-letter queue for a guarded replay after refresh.",
+      responses: [{ status: 401 }],
+      payload: { event_id: "EV-64", title: "Site visit" }, required: [req("event_id", "string"), req("title", "string")] }
+  ];
+
+  function defaultPolicy() {
+    return { maxRetries: 3, baseDelayMs: 1000, backoffFactor: 2, maxDelayMs: 30000,
+             respectRetryAfter: true, notifySlack: true, notifyEmail: false };
+  }
+  function finiteOr(v, fallback) {
+    var n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
+    return (typeof n === "number" && isFinite(n)) ? n : fallback;
+  }
+  /* Validate operator input, report problems, and always return a safe policy.
+     NaN, Infinity, blank and non-numeric values fall back to defaults. */
+  function validatePolicy(input) {
+    var d = defaultPolicy(), errors = [], p = Object.assign({}, d, input || {});
+    ["maxRetries", "baseDelayMs", "backoffFactor", "maxDelayMs"].forEach(function (k) {
+      if (input && input[k] !== undefined && finiteOr(input[k], null) === null) {
+        errors.push(k + " is not a valid number, default " + d[k] + " used.");
+        p[k] = d[k];
+      }
+    });
+    if (p.maxRetries < 0 || p.maxRetries > 5) errors.push("maxRetries must be 0 to 5, clamped.");
+    if (p.baseDelayMs < 100 || p.baseDelayMs > 60000) errors.push("baseDelayMs must be 100 to 60000, clamped.");
+    if (p.backoffFactor < 1 || p.backoffFactor > 4) errors.push("backoffFactor must be 1 to 4, clamped.");
+    if (p.maxDelayMs < p.baseDelayMs) errors.push("maxDelayMs raised to at least baseDelayMs.");
+    p.maxRetries = Math.max(0, Math.min(5, Math.floor(finiteOr(p.maxRetries, d.maxRetries))));
+    p.baseDelayMs = Math.max(100, Math.min(60000, finiteOr(p.baseDelayMs, d.baseDelayMs)));
+    p.backoffFactor = Math.max(1, Math.min(4, finiteOr(p.backoffFactor, d.backoffFactor)));
+    p.maxDelayMs = Math.max(p.baseDelayMs, Math.min(300000, finiteOr(p.maxDelayMs, d.maxDelayMs)));
+    p.respectRetryAfter = p.respectRetryAfter !== false;
+    p.notifySlack = !!p.notifySlack; p.notifyEmail = !!p.notifyEmail;
+    return { ok: errors.length === 0, errors: errors, policy: p };
+  }
+  function clampPolicy(p) { return validatePolicy(p).policy; }
+
+  /* Retry-After is a server instruction: when respected, the pause is the full
+     Retry-After value and is NOT capped by maxDelayMs. Invalid values are ignored. */
+  function backoffDelay(policy, attempt, retryAfterMs) {
+    policy = clampPolicy(policy);
+    var a = Math.max(0, Math.floor(finiteOr(attempt, 0)));
+    var d = Math.min(policy.baseDelayMs * Math.pow(policy.backoffFactor, a), policy.maxDelayMs);
+    var ra = finiteOr(retryAfterMs, null);
+    if (policy.respectRetryAfter && ra !== null && ra > 0) d = Math.max(d, ra);
+    return d;
+  }
+
+  /* Strict required-field validation: null, blank strings and wrong types fail. */
+  function validatePayload(payload, required) {
+    var problems = [];
+    if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
+      return [{ field: "(payload)", problem: "payload must be a JSON object" }];
+    }
+    (required || []).forEach(function (r) {
+      var v = payload[r.field];
+      if (v === undefined) { problems.push({ field: r.field, problem: "missing" }); return; }
+      if (v === null) { problems.push({ field: r.field, problem: "null is not accepted" }); return; }
+      if (r.type === "string" && (typeof v !== "string" || v.trim() === ""))
+        problems.push({ field: r.field, problem: "must be a non-blank string" });
+      else if (r.type === "number" && (typeof v !== "number" || !isFinite(v)))
+        problems.push({ field: r.field, problem: "must be a finite number" });
+      else if (r.type === "email" && (typeof v !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())))
+        problems.push({ field: r.field, problem: "must be a valid email address" });
+      else if (r.type === "date" && (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(Date.parse(v))))
+        problems.push({ field: r.field, problem: "must be a YYYY-MM-DD date" });
+    });
+    return problems;
+  }
+  function classify(code) {
+    code = String(code);
+    if (TRANSIENT[code]) return "transient";
+    if (PERMANENT[code]) return "permanent";
+    if (code === "timeout_after_success" || code === "outcome_unknown") return "unknown";
+    return "permanent";
+  }
+  function payloadFingerprint(payload) {
+    try { return JSON.stringify(payload); } catch (e) { return String(payload); }
+  }
+
+  function createEngine(policy) {
+    return { version: 2, policy: clampPolicy(policy), executions: [], dlq: [], incidents: [],
+             notifications: [], audit: [], idempotency: {}, externalActions: 0, seq: 0, incidentSeq: 0 };
+  }
+  function log(engine, exec, t, type, message) {
+    var ev = { tMs: t, type: type, message: message };
+    exec.timeline.push(ev);
+    engine.audit.push({ executionId: exec.id, tMs: t, type: type, message: message });
+    return ev;
+  }
+  function notify(engine, exec, t, level, message) {
+    if (engine.policy.notifySlack) engine.notifications.push({ tMs: t, channel: "Slack (simulated)", level: level, executionId: exec.id, message: message });
+    if (engine.policy.notifyEmail) engine.notifications.push({ tMs: t, channel: "Email (simulated)", level: level, executionId: exec.id, message: message });
+  }
+  /* Register a key before processing. Exported so a real intake can reserve a
+     key the moment a delivery arrives, closing the in-progress race. */
+  function reserveKey(engine, key, executionId, fingerprint) {
+    if (engine.idempotency[key]) return engine.idempotency[key];
+    engine.idempotency[key] = { key: key, state: "in_progress", executionId: executionId,
+      fingerprint: fingerprint || null, externalActionFired: false, outcome: "pending" };
+    return engine.idempotency[key];
+  }
+  function toDlq(engine, exec, t, reason, fixHint) {
+    exec.status = "dead_letter"; exec.dlqReason = reason; exec.fixHint = fixHint;
+    var rec = engine.idempotency[exec.idempotencyKey];
+    if (rec && rec.state !== "completed") { rec.state = reason === "outcome_unknown" ? "unknown" : "failed"; }
+    if (engine.dlq.indexOf(exec.id) === -1) engine.dlq.push(exec.id);
+    var open = engine.incidents.filter(function (i) { return i.executionId === exec.id && i.resolvedAtMs === null; })[0];
+    if (!open) {
+      engine.incidentSeq += 1;
+      engine.incidents.push({ id: "inc-" + engine.incidentSeq, executionId: exec.id, workflow: exec.workflow,
+        reason: reason, classification: reason.indexOf("retries_exhausted_") === 0 ? "transient"
+          : classify(reason === "expired_auth" ? "401" : reason),
+        openedAtMs: t, resolvedAtMs: null, resolvedByExecutionId: null });
+    } else { open.reason = reason; }
+    log(engine, exec, t, "contained", "Contained in dead-letter queue (one entry for this event): " + reason + ".");
+    notify(engine, exec, t, "alert", exec.workflow + " failed and is in the dead-letter queue (" + reason + ").");
+  }
+  function completeEvent(engine, exec, t, status, message) {
+    var rec = engine.idempotency[exec.idempotencyKey];
+    if (rec) { rec.state = "completed"; rec.outcome = "confirmed_success"; }
+    exec.status = status; exec.outcome = "confirmed_success"; exec.finishedAtMs = t;
+    log(engine, exec, t, "succeeded", message);
+  }
+
+  function runScenario(engine, scenarioId, opts) {
+    opts = opts || {};
+    var sc = SCENARIOS.filter(function (s) { return s.id === scenarioId; })[0];
+    if (!sc) throw new Error("Unknown scenario: " + scenarioId);
+    engine.seq += 1;
+    var key = opts.idempotencyKey || ("idem-" + sc.id + "-" + engine.seq);
+    var exec = { id: "exec-" + engine.seq, scenarioId: sc.id, scenarioName: sc.name, workflow: sc.workflow,
+      status: "running", outcome: "pending", classification: null, attempts: 0, timeline: [],
+      idempotencyKey: key, startedAtMs: 0, finishedAtMs: null, replayOf: opts.replayOf || null,
+      externalAction: false, payload: null, rawPayload: null, dlqReason: null, fixHint: null, replayAttempts: 0 };
+    engine.executions.push(exec);
+    var t = 0;
+
+    var raw = opts.rawPayload !== undefined ? opts.rawPayload : (opts.correctedPayload !== undefined ? null : sc.rawPayload);
+    var payload = opts.correctedPayload !== undefined ? opts.correctedPayload
+      : (opts.payload !== undefined ? opts.payload : sc.payload);
+    exec.rawPayload = raw || null;
+    exec.payload = payload === undefined ? null : payload;
+    var fingerprint = payloadFingerprint(raw !== null && raw !== undefined ? raw : payload);
+
+    log(engine, exec, t, "received", "Delivery received for " + sc.workflow + " (idempotency key " + key + ").");
+
+    var existing = engine.idempotency[key];
+    if (existing && !opts.isReplay) {
+      exec.status = "duplicate_blocked"; exec.outcome = existing.outcome; exec.finishedAtMs = t;
+      var conflict = existing.fingerprint && existing.fingerprint !== fingerprint;
+      log(engine, exec, t, "duplicate_blocked",
+        "Duplicate blocked: key already " + existing.state.replace(/_/g, " ") + " by " + existing.executionId +
+        ". Delivery acknowledged, external action NOT repeated." +
+        (conflict ? " Warning: payload differs from the original delivery for this key." : ""));
+      return exec;
+    }
+    var rec = reserveKey(engine, key, exec.id, fingerprint);
+    rec.state = "in_progress"; rec.executionId = opts.isReplay ? rec.executionId : exec.id;
+
+    if (raw !== null && raw !== undefined) {
+      try { payload = JSON.parse(raw); exec.payload = payload; }
+      catch (e) {
+        exec.classification = "permanent";
+        log(engine, exec, t, "validation_failed", "Payload is not valid JSON. Rejected before any external call, never retried.");
+        toDlq(engine, exec, t, "invalid_json", "Supply corrected JSON in the payload editor, then replay.");
+        exec.finishedAtMs = t; return exec;
+      }
+    }
+    var problems = validatePayload(payload, sc.required);
+    if (problems.length) {
+      exec.classification = "permanent";
+      var detail = problems.map(function (p) { return p.field + " (" + p.problem + ")"; }).join(", ");
+      log(engine, exec, t, "validation_failed", "Validation failed: " + detail + ". No external call made, never retried blindly.");
+      toDlq(engine, exec, t, "validation", "Correct the payload in the editor (" + detail + "), then replay.");
+      exec.finishedAtMs = t; return exec;
+    }
+    log(engine, exec, t, "validated", "Payload valid. Required fields present and correctly typed: " +
+      sc.required.map(function (r) { return r.field; }).join(", ") + ".");
+
+    var responses = opts.responses || sc.responses;
+    var maxAttempts = engine.policy.maxRetries + 1;
+    for (var i = 0; i < maxAttempts; i++) {
+      var resp = responses[Math.min(i, responses.length - 1)] || { status: 500 };
+      exec.attempts += 1;
+      if (resp.status === 200) {
+        if (!rec.externalActionFired) { engine.externalActions += 1; rec.externalActionFired = true; }
+        exec.externalAction = true;
+        completeEvent(engine, exec, t, exec.attempts > 1 || opts.isReplay ? "recovered" : "succeeded",
+          "External call confirmed successful on attempt " + exec.attempts + " (simulated). Action recorded once under the idempotency key.");
+        if (exec.attempts > 1) notify(engine, exec, t, "info", exec.workflow + " recovered after " + (exec.attempts - 1) + " retries.");
+        return exec;
+      }
+      if (resp.status === "timeout_after_success") {
+        /* The action WAS applied, the response was lost. Outcome unknown until verified. */
+        if (!rec.externalActionFired) { engine.externalActions += 1; rec.externalActionFired = true; }
+        exec.externalAction = true; exec.outcome = "unknown"; exec.classification = "unknown";
+        rec.state = "unknown"; rec.outcome = "unknown";
+        log(engine, exec, t, "outcome_unknown",
+          "Response timed out after the request was sent. The action may already be applied, so this is NOT retried blindly. Verifying by idempotency key (simulated status check).");
+        var verify = opts.verifyOutcome !== undefined ? opts.verifyOutcome : resp.verify;
+        if (verify && verify.found) {
+          completeEvent(engine, exec, t, "recovered",
+            "Verification found the original action already applied. Confirmed success, no second action fired.");
+          notify(engine, exec, t, "info", exec.workflow + " outcome verified: action had already succeeded, duplicate prevented.");
+          return exec;
+        }
+        log(engine, exec, t, "contained", "Verification could not confirm the outcome. Held for manual verification before any replay.");
+        toDlq(engine, exec, t, "outcome_unknown",
+          "Verify with the provider whether the action was applied, record the result, then replay only if it was not applied.");
+        exec.finishedAtMs = t; return exec;
+      }
+      var code = String(resp.status);
+      exec.classification = classify(code);
+      log(engine, exec, t, "api_failure", "Attempt " + exec.attempts + " failed: " +
+        (code === "timeout" ? "API timeout, outcome known, nothing applied" : "HTTP " + code) +
+        " (" + exec.classification + " failure).");
+      if (exec.classification === "permanent") {
+        toDlq(engine, exec, t, code === "401" ? "expired_auth" : "http_" + code,
+          code === "401" ? "Refresh credentials, confirm the fix, then replay." : "Fix the request, then replay.");
+        exec.finishedAtMs = t; return exec;
+      }
+      if (i === maxAttempts - 1) {
+        toDlq(engine, exec, t, "retries_exhausted_" + code,
+          "Downstream still failing after " + exec.attempts + " attempts. Replay manually once it recovers.");
+        exec.finishedAtMs = t; return exec;
+      }
+      var delay = backoffDelay(engine.policy, i, resp.retryAfterMs);
+      var ra = finiteOr(resp.retryAfterMs, null);
+      if (code === "429" && engine.policy.respectRetryAfter && ra !== null && ra > 0) {
+        log(engine, exec, t, "paused_rate_limited",
+          "Paused for the full Retry-After instruction: " + ra + " ms. No retry before the server allows it" +
+          (ra > engine.policy.maxDelayMs ? " (longer than the normal backoff cap, honoured anyway)" : "") + ".");
+      } else {
+        log(engine, exec, t, "retry_scheduled",
+          "Retry " + (i + 1) + " of " + engine.policy.maxRetries + " in " + delay + " ms (simulated clock, exponential backoff).");
+      }
+      t += delay;
+    }
+    exec.finishedAtMs = t; return exec;
+  }
+
+  function runDuplicateDelivery(engine) {
+    var key = "idem-payment-PAY-909";
+    return [runScenario(engine, "duplicate_webhook", { idempotencyKey: key }),
+            runScenario(engine, "duplicate_webhook", { idempotencyKey: key })];
+  }
+  function runAll(engine) {
+    SCENARIOS.forEach(function (sc) {
+      if (sc.id === "duplicate_webhook") runDuplicateDelivery(engine);
+      else runScenario(engine, sc.id);
+    });
+    return engine;
+  }
+
+  /* Controlled replay. Rules:
+     - Only DLQ events, only with an explicit fix confirmation.
+     - Validation failures require an operator-supplied corrected payload
+       (object or JSON string). Nothing is fabricated.
+     - Unknown outcomes require a recorded verification result. If the action
+       was already applied, the event resolves with no new action. Replay is
+       allowed only when verification says it was NOT applied.
+     - Replay can fail (fix.responses simulates a still-failing downstream).
+       A failed replay keeps the single DLQ entry and open incident. */
+  function replay(engine, executionId, fix) {
+    fix = fix || {};
+    var orig = engine.executions.filter(function (e) { return e.id === executionId; })[0];
+    if (!orig) return { ok: false, error: "Execution not found." };
+    if (engine.dlq.indexOf(executionId) === -1) return { ok: false, error: "Only dead-letter events can be replayed." };
+    if (!fix.confirmed) return { ok: false, error: "Replay blocked: confirm the fix first (" + orig.fixHint + ")" };
+    var rec = engine.idempotency[orig.idempotencyKey];
+    if (rec && rec.state === "completed")
+      return { ok: false, error: "Replay blocked: this idempotency key already completed an external action." };
+
+    var opts = { idempotencyKey: orig.idempotencyKey, replayOf: orig.id, isReplay: true,
+                 responses: fix.responses || [{ status: 200 }] };
+
+    if (orig.dlqReason === "outcome_unknown") {
+      if (fix.verifiedOutcome !== "applied" && fix.verifiedOutcome !== "not_applied")
+        return { ok: false, error: "Replay blocked: record the provider verification result first (applied or not applied). Unknown outcomes are never replayed blind." };
+      if (fix.verifiedOutcome === "applied") {
+        orig.replayAttempts += 1;
+        engine.dlq = engine.dlq.filter(function (id) { return id !== executionId; });
+        orig.status = "recovered"; orig.outcome = "confirmed_success";
+        if (rec) { rec.state = "completed"; rec.outcome = "confirmed_success"; }
+        log(engine, orig, orig.finishedAtMs || 0, "verified_applied",
+          "Operator verification confirmed the original action was applied. Event resolved with no replay and no duplicate action.");
+        engine.incidents.forEach(function (inc) {
+          if (inc.executionId === executionId && inc.resolvedAtMs === null) {
+            inc.resolvedAtMs = Math.max(inc.openedAtMs, orig.finishedAtMs || 0);
+            inc.resolvedByExecutionId = orig.id;
+          }
+        });
+        notify(engine, orig, orig.finishedAtMs || 0, "info", orig.workflow + " verified as already applied. No duplicate action.");
+        return { ok: true, execution: orig, verifiedOnly: true };
+      }
+      opts.payload = orig.payload;
+    }
+
+    if (orig.dlqReason === "invalid_json" || orig.dlqReason === "validation") {
+      if (fix.correctedPayload === undefined || fix.correctedPayload === null || fix.correctedPayload === "")
+        return { ok: false, error: "Replay blocked: supply a corrected payload. FlowGuard never invents corrected business data." };
+      var corrected = fix.correctedPayload;
+      if (typeof corrected === "string") {
+        try { corrected = JSON.parse(corrected); }
+        catch (e) { return { ok: false, error: "Replay blocked: corrected payload is still not valid JSON." }; }
+      }
+      var sc = SCENARIOS.filter(function (s) { return s.id === orig.scenarioId; })[0];
+      var problems = validatePayload(corrected, sc.required);
+      if (problems.length)
+        return { ok: false, error: "Replay blocked: corrected payload still fails validation: " +
+          problems.map(function (p) { return p.field + " (" + p.problem + ")"; }).join(", ") + "." };
+      opts.correctedPayload = corrected;
+    } else if (orig.payload) {
+      opts.payload = orig.payload;
+    }
+
+    orig.replayAttempts += 1;
+    var exec = runScenario(engine, orig.scenarioId, opts);
+    if (exec.status === "succeeded" || exec.status === "recovered") {
+      engine.dlq = engine.dlq.filter(function (id) { return id !== executionId; });
+      orig.status = "replayed"; orig.outcome = "confirmed_success";
+      engine.incidents.forEach(function (inc) {
+        if (inc.executionId === executionId && inc.resolvedAtMs === null) {
+          inc.resolvedAtMs = Math.max(inc.openedAtMs, exec.finishedAtMs || 0);
+          inc.resolvedByExecutionId = exec.id;
+        }
+      });
+      log(engine, exec, exec.finishedAtMs, "replay_complete",
+        "Guarded replay of " + orig.id + " completed. External action fired once under the original key.");
+      notify(engine, exec, exec.finishedAtMs, "info", orig.workflow + " replayed successfully from the dead-letter queue.");
+      return { ok: true, execution: exec };
+    }
+    /* Replay failed: keep the original as the single DLQ entry and incident.
+       The failed replay execution is history, not a second DLQ item. */
+    engine.dlq = engine.dlq.filter(function (id) { return id !== exec.id; });
+    engine.incidents = engine.incidents.filter(function (inc) { return inc.executionId !== exec.id; });
+    orig.status = "dead_letter";
+    orig.dlqReason = exec.dlqReason || orig.dlqReason;
+    orig.fixHint = exec.fixHint || orig.fixHint;
+    if (rec && rec.state !== "completed") rec.state = orig.dlqReason === "outcome_unknown" ? "unknown" : "failed";
+    log(engine, orig, exec.finishedAtMs || 0, "replay_failed",
+      "Replay " + exec.id + " failed (" + orig.dlqReason + "). Event stays contained as the single DLQ entry, incident remains open.");
+    notify(engine, orig, exec.finishedAtMs || 0, "alert", orig.workflow + " replay failed and remains in the dead-letter queue.");
+    return { ok: true, execution: exec, replayFailed: true };
+  }
+
+  function reliabilityReport(engine) {
+    var keys = Object.keys(engine.idempotency);
+    var uniqueEvents = keys.length;
+    var completed = keys.filter(function (k) { return engine.idempotency[k].state === "completed"; }).length;
+    var unknown = keys.filter(function (k) { return engine.idempotency[k].state === "unknown"; }).length;
+    var deliveries = engine.executions.length;
+    var attempts = engine.executions.reduce(function (s, e) { return s + e.attempts; }, 0);
+    var blocked = engine.executions.filter(function (e) { return e.status === "duplicate_blocked"; }).length;
+    var recovered = engine.executions.filter(function (e) { return e.status === "recovered"; }).length;
+    var failedOnce = {};
+    engine.executions.forEach(function (e) {
+      if (e.timeline.some(function (ev) { return ev.type === "api_failure" || ev.type === "validation_failed" || ev.type === "outcome_unknown"; }))
+        failedOnce[e.idempotencyKey] = true;
+    });
+    var recoveredEvents = {};
+    engine.executions.forEach(function (e) {
+      if ((e.status === "recovered" || e.status === "replayed") && failedOnce[e.idempotencyKey]) recoveredEvents[e.idempotencyKey] = true;
+    });
+    var failedCount = Object.keys(failedOnce).length;
+    return {
+      uniqueBusinessEvents: uniqueEvents,
+      deliveries: deliveries,
+      executionAttempts: attempts,
+      completedEvents: completed,
+      recoveredEvents: Object.keys(recoveredEvents).length,
+      recoveryRatePct: failedCount ? Math.round((Object.keys(recoveredEvents).length / failedCount) * 1000) / 10 : 0,
+      duplicateBlocks: blocked,
+      inDeadLetter: engine.dlq.length,
+      unknownOutcomes: unknown,
+      openIncidents: engine.incidents.filter(function (i) { return i.resolvedAtMs === null; }).length,
+      resolvedIncidents: engine.incidents.filter(function (i) { return i.resolvedAtMs !== null; }).length,
+      externalActionsFired: engine.externalActions,
+      eventSuccessRatePct: uniqueEvents ? Math.round((completed / uniqueEvents) * 1000) / 10 : 0,
+      notificationsSent: engine.notifications.length,
+      /* Backwards-compatible aliases, clearly per delivery. */
+      totalExecutions: deliveries,
+      succeeded: engine.executions.filter(function (e) { return e.status === "succeeded" || e.status === "recovered"; }).length,
+      recoveredAfterRetry: recovered,
+      duplicatesBlocked: blocked,
+      successRatePct: uniqueEvents ? Math.round((completed / uniqueEvents) * 1000) / 10 : 0
+    };
+  }
+  function csvCell(v) {
+    var s = String(v === null || v === undefined ? "" : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; /* CSV formula injection guard */
+    if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function reportCsv(engine) {
+    var r = reliabilityReport(engine);
+    var lines = ["metric,value"];
+    Object.keys(r).forEach(function (k) { lines.push(csvCell(k) + "," + csvCell(r[k])); });
+    lines.push("", "execution,workflow,scenario,status,outcome,attempts,idempotency_key,finished_ms");
+    engine.executions.forEach(function (e) {
+      lines.push([e.id, e.workflow, e.scenarioId, e.status, e.outcome, e.attempts, e.idempotencyKey, e.finishedAtMs].map(csvCell).join(","));
+    });
+    lines.push("", "incident,workflow,reason,classification,state,opened_ms,resolved_ms");
+    engine.incidents.forEach(function (i) {
+      lines.push([i.id, i.workflow, i.reason, i.classification, i.resolvedAtMs === null ? "open" : "resolved", i.openedAtMs, i.resolvedAtMs].map(csvCell).join(","));
+    });
+    return lines.join("\n");
+  }
+  /* Persistence: the whole engine is JSON-safe by design. */
+  function serializeEngine(engine) { return JSON.stringify(engine); }
+  function deserializeEngine(json) {
+    var e = typeof json === "string" ? JSON.parse(json) : json;
+    if (!e || e.version !== 2 || !Array.isArray(e.executions) || typeof e.idempotency !== "object")
+      throw new Error("Saved FlowGuard state is not recognised.");
+    e.policy = clampPolicy(e.policy);
+    return e;
+  }
+
+  var api = { SCENARIOS: SCENARIOS, defaultPolicy: defaultPolicy, validatePolicy: validatePolicy,
+    clampPolicy: clampPolicy, backoffDelay: backoffDelay, validatePayload: validatePayload,
+    classify: classify, createEngine: createEngine, reserveKey: reserveKey, runScenario: runScenario,
+    runDuplicateDelivery: runDuplicateDelivery, runAll: runAll, replay: replay,
+    reliabilityReport: reliabilityReport, reportCsv: reportCsv, csvCell: csvCell,
+    serializeEngine: serializeEngine, deserializeEngine: deserializeEngine };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.FlowGuard = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+var FG = window.FlowGuard, engine, selectedId = null;
+var STORE_KEY = "flowguard-ops-v2";
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s === null || s === undefined ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function policyFromUi(){ return { maxRetries:$("maxRetries").value, baseDelayMs:$("baseDelay").value,
+  backoffFactor:$("factor").value, maxDelayMs:$("maxDelay").value,
+  notifySlack:$("notifySlack").checked, notifyEmail:$("notifyEmail").checked }; }
+function applyPolicy(){
+  var v = FG.validatePolicy(policyFromUi());
+  engine.policy = v.policy;
+  $("policyErrors").textContent = v.errors.length ? "Policy adjusted: " + v.errors.join(" ") : "";
+  return v;
+}
+function save(){ try { localStorage.setItem(STORE_KEY, FG.serializeEngine(engine)); } catch(e){} }
+function sampleRun(){
+  engine = FG.createEngine(policyFromUi()); FG.runAll(engine);
+  selectedId = engine.executions[2].id; save(); render();
+  $("persistNote").textContent = "Sample run loaded (8 scenarios, 9 deliveries). History persists in this browser across refreshes.";
+}
+function load(){
+  if (/[?&]fresh=1/.test(location.search)) { try{ localStorage.removeItem(STORE_KEY); }catch(e){} }
+  try {
+    var saved = localStorage.getItem(STORE_KEY);
+    if (saved) { engine = FG.deserializeEngine(saved);
+      selectedId = engine.executions.length ? engine.executions[engine.executions.length-1].id : null;
+      render(); $("persistNote").textContent = "Restored your saved history from this browser. Use Reload sample run or Clear history to start over.";
+      return;
+    }
+  } catch(e){}
+  sampleRun();
+}
+var scenBox = $("scenarioBtns");
+FG.SCENARIOS.forEach(function(sc){
+  var b = document.createElement("button");
+  b.innerHTML = "<b>" + esc(sc.name) + "</b><span>" + esc(sc.description) + "</span>";
+  b.onclick = function(){ applyPolicy();
+    var out = sc.id === "duplicate_webhook" ? FG.runDuplicateDelivery(engine) : [FG.runScenario(engine, sc.id)];
+    selectedId = out[out.length-1].id; save(); render(); };
+  scenBox.appendChild(b);
+});
+$("runAll").onclick = function(){ applyPolicy(); FG.runAll(engine);
+  selectedId = engine.executions[engine.executions.length-1].id; save(); render(); };
+$("runUnknown").onclick = function(){ applyPolicy();
+  var x = FG.runScenario(engine, "timeout_after_success",
+    { idempotencyKey: "idem-unknown-" + (engine.seq + 1), verifyOutcome: { found: false } });
+  selectedId = x.id; save(); render();
+  document.getElementById("dlq").scrollIntoView({ behavior: "smooth" }); };
+$("loadSample").onclick = function(){ applyPolicy(); sampleRun(); };
+$("reset").onclick = function(){ engine = FG.createEngine(policyFromUi()); selectedId = null;
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){} save(); render();
+  $("persistNote").textContent = "History cleared. Run a scenario or reload the sample run."; };
+function download(name, text, type){ var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:type})); a.download = name; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 500); }
+$("exportCsv").onclick = function(){ download("flowguard-reliability-report.csv", FG.reportCsv(engine), "text/csv"); };
+$("exportJson").onclick = function(){ download("flowguard-reliability-report.json",
+  JSON.stringify({ report: FG.reliabilityReport(engine), executions: engine.executions, incidents: engine.incidents }, null, 2), "application/json"); };
+
+function render(){
+  var r = FG.reliabilityReport(engine);
+  var stats = [[r.uniqueBusinessEvents,"Unique business events"],[r.deliveries,"Deliveries"],[r.executionAttempts,"Execution attempts"],
+    [r.eventSuccessRatePct + "%","Event success rate"],[r.recoveryRatePct + "%","Recovery rate"],[r.duplicateBlocks,"Duplicates blocked"],
+    [r.inDeadLetter,"In dead-letter queue"],[r.unknownOutcomes,"Unknown outcomes"],[r.externalActionsFired,"External actions fired"],
+    [r.openIncidents,"Open incidents"],[r.resolvedIncidents,"Resolved incidents"],[r.notificationsSent,"Notifications (simulated)"]];
+  $("stats").innerHTML = stats.map(function(s){
+    return '<div class="stat"><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>'; }).join("");
+
+  var et = $("execTable");
+  et.innerHTML = engine.executions.length ?
+    "<table><tr><th>ID</th><th>Workflow</th><th>Status</th><th>Outcome</th><th>Attempts</th><th>Clock</th></tr>" +
+    engine.executions.map(function(e){ return '<tr data-id="' + e.id + '"' + (e.id===selectedId?' class="sel"':'') +
+      "><td>" + e.id + "</td><td>" + esc(e.workflow) + '<br><span class="muted">' + esc(e.scenarioName) + '</span></td><td><span class="pill ' +
+      e.status + '">' + e.status.replace(/_/g," ") + "</span></td><td>" + esc(e.outcome.replace(/_/g," ")) +
+      "</td><td>" + e.attempts + "</td><td>" + (e.finishedAtMs === null ? "running" : e.finishedAtMs + " ms") + "</td></tr>"; }).join("") + "</table>"
+    : '<p class="empty">No executions yet. Run a scenario above.</p>';
+  Array.prototype.forEach.call(et.querySelectorAll("tr[data-id]"), function(tr){
+    tr.onclick = function(){ selectedId = tr.getAttribute("data-id"); render(); }; });
+
+  var sel = engine.executions.filter(function(e){ return e.id === selectedId; })[0];
+  if (sel) {
+    var rec = engine.idempotency[sel.idempotencyKey] || {};
+    $("detail").innerHTML = '<dl class="kv">' +
+      "<dt>Workflow</dt><dd>" + esc(sel.workflow) + "</dd>" +
+      "<dt>Scenario</dt><dd>" + esc(sel.scenarioName) + "</dd>" +
+      "<dt>Classification</dt><dd>" + (sel.classification ? '<span class="pill ' + sel.classification + '">' + sel.classification + "</span>" : "none") + "</dd>" +
+      "<dt>Idempotency key</dt><dd>" + esc(sel.idempotencyKey) + " (" + esc(rec.state || "unknown") + ")</dd>" +
+      "<dt>External action</dt><dd>" + (sel.externalAction ? "fired once (simulated)" : "not fired") + "</dd>" +
+      (sel.replayOf ? "<dt>Replay of</dt><dd>" + esc(sel.replayOf) + "</dd>" : "") +
+      "</dl><h3>Payload</h3><pre>" + esc(sel.rawPayload || JSON.stringify(sel.payload, null, 2)) + "</pre>";
+    $("timeline").innerHTML = sel.timeline.map(function(ev){
+      return '<div><span class="t">+' + ev.tMs + ' ms</span>' + esc(ev.message) + "</div>"; }).join("");
+  } else {
+    $("detail").innerHTML = '<p class="empty">Select an execution.</p>';
+    $("timeline").innerHTML = '<p class="empty">No timeline yet.</p>';
+  }
+
+  var dq = $("dlqList");
+  dq.innerHTML = engine.dlq.length ? engine.dlq.map(function(id){
+    var e = engine.executions.filter(function(x){ return x.id === id; })[0];
+    var needsPayload = e.dlqReason === "invalid_json" || e.dlqReason === "validation";
+    var needsVerify = e.dlqReason === "outcome_unknown";
+    var prefill = e.rawPayload || JSON.stringify(e.payload || {}, null, 2);
+    return '<div class="dlqitem"><b>' + esc(e.workflow) + "</b> (" + e.id + ') <span class="pill ' +
+      (e.classification || "permanent") + '">' + esc(e.classification || "") + '</span><br><span class="muted">Reason: ' +
+      esc(e.dlqReason) + ". Fix: " + esc(e.fixHint) + (e.replayAttempts ? " Replay attempts so far: " + e.replayAttempts + "." : "") + "</span>" +
+      (needsPayload ? '<label for="payload-' + e.id + '">Corrected payload (you supply the real values, nothing is invented)</label>' +
+        '<textarea id="payload-' + e.id + '">' + esc(prefill) + "</textarea>" : "") +
+      (needsVerify ? '<label for="verify-' + e.id + '">Provider verification result</label>' +
+        '<select id="verify-' + e.id + '"><option value="">Not verified yet</option>' +
+        '<option value="applied">Action was already applied</option>' +
+        '<option value="not_applied">Action was not applied, safe to replay</option></select>' : "") +
+      '<label for="downstream-' + e.id + '">Downstream state for replay (simulated)</label>' +
+      '<select id="downstream-' + e.id + '"><option value="recovered">Recovered</option>' +
+      '<option value="failing">Still failing, replay will fail</option></select>' +
+      '<label><input type="checkbox" id="fix-' + e.id + '"> Fix confirmed</label> ' +
+      '<button data-replay="' + e.id + '">Replay safely</button> <span id="msg-' + e.id + '" role="alert"></span></div>';
+  }).join("") : '<p class="empty">Empty. Failures that cannot retry safely land here.</p>';
+  Array.prototype.forEach.call(dq.querySelectorAll("button[data-replay]"), function(btn){
+    btn.onclick = function(){
+      var id = btn.getAttribute("data-replay");
+      var e = engine.executions.filter(function(x){ return x.id === id; })[0];
+      var fix = { confirmed: $("fix-" + id).checked };
+      if ($("payload-" + id)) fix.correctedPayload = $("payload-" + id).value;
+      if ($("verify-" + id) && $("verify-" + id).value) fix.verifiedOutcome = $("verify-" + id).value;
+      if ($("downstream-" + id).value === "failing")
+        fix.responses = [{ status: 500 }, { status: 500 }, { status: 500 }, { status: 500 }, { status: 500 }, { status: 500 }];
+      var res = FG.replay(engine, id, fix);
+      if (!res.ok) { $("msg-" + id).className = "err"; $("msg-" + id).textContent = res.error; return; }
+      selectedId = res.execution.id; save(); render();
+      if (res.replayFailed) {
+        var m = $("msg-" + id);
+        if (m) { m.className = "err"; m.textContent = "Replay failed. Event stays contained as the single DLQ entry."; }
+      }
+    }; });
+
+  $("incidentTable").innerHTML = engine.incidents.length ?
+    "<table><tr><th>ID</th><th>Workflow</th><th>Reason</th><th>Class</th><th>State</th></tr>" +
+    engine.incidents.map(function(i){ return '<tr data-inc="' + i.executionId + '"><td>' + i.id + "</td><td>" +
+      esc(i.workflow) + "</td><td>" + esc(i.reason) + '</td><td><span class="pill ' + i.classification + '">' +
+      i.classification + "</span></td><td>" + (i.resolvedAtMs === null ? "open" : "resolved by " + esc(i.resolvedByExecutionId)) +
+      "</td></tr>"; }).join("") + "</table>"
+    : '<p class="empty">No incidents yet.</p>';
+  Array.prototype.forEach.call($("incidentTable").querySelectorAll("tr[data-inc]"), function(tr){
+    tr.onclick = function(){ selectedId = tr.getAttribute("data-inc"); render();
+      document.getElementById("executions").scrollIntoView({ behavior: "smooth" }); }; });
+
+  $("notifications").innerHTML = engine.notifications.length ?
+    engine.notifications.slice(-12).map(function(n){
+      return '<p class="muted">[' + esc(n.channel) + "] " + esc(n.message) + "</p>"; }).join("")
+    : '<p class="empty">None yet.</p>';
+}
+load();
+</script></body></html>

@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataBridge QA: CRM Migration and Data Quality Assurance</title>
+<meta name="description" content="Concept demo: reconcile a CRM migration record by record, catch duplicates, discrepancies and broken associations before go-live.">
+<style>
+:root{--ink:#101828;--navy:#16233f;--accent:#3b4fd8;--accent-dark:#2c3cab;--paper:#f7f8fa;--card:#fff;--line:#dde2ea;--muted:#5b6577;--ok:#1f7a5c;--warn:#b26a1b;--bad:#b23a2e;--ok-bg:#e7f3ee;--warn-bg:#faf0e2;--bad-bg:#faeae8;--radius:10px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button:hover{border-color:var(--accent)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b9c4f5;outline-offset:1px}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-small{padding:4px 10px;font-size:13px}
+header.top{background:var(--navy);color:#fff;padding:28px 0 22px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.eyebrow{letter-spacing:.14em;font-size:12px;font-weight:700;color:#9fb0e8;text-transform:uppercase}
+h1{margin:6px 0 8px;font-size:34px;line-height:1.15}
+.sub{color:#c7d0e4;max-width:760px;margin:0}
+.badge{display:inline-block;background:#f2c94c;color:#3a2f00;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:10px}
+nav.tabs{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.tabs button{border:none;background:none;padding:8px 12px;border-radius:8px;color:var(--muted);font-weight:600;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{background:#e8ebfb;color:var(--accent-dark)}
+main{padding:26px 0 60px}
+section.panel{display:none}
+section.panel.active{display:block}
+h2{font-size:22px;margin:0 0 6px}
+h3{font-size:16px;margin:22px 0 8px}
+.lede{color:var(--muted);max-width:820px;margin-top:0}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.kpi .value{font-size:32px;font-weight:800;line-height:1.1}
+.kpi .label{color:var(--muted);font-size:13px}
+.kpi.bad .value{color:var(--bad)} .kpi.warn .value{color:var(--warn)} .kpi.ok .value{color:var(--ok)}
+.alert{border-radius:var(--radius);padding:16px 18px;margin:16px 0;border:1px solid}
+.alert.bad{background:var(--bad-bg);border-color:#eec4bf}
+.alert.ok{background:var(--ok-bg);border-color:#bfe0d2}
+.alert.warn{background:var(--warn-bg);border-color:#ecd9b8}
+.row-bad td{background:#fdf3f2}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--muted)}
+.step b{color:var(--accent-dark)}
+.error-text{color:var(--bad);font-weight:600;min-height:20px}
+ul.log{padding-left:18px;color:var(--muted);font-size:14px}
+.alert strong{display:block;margin-bottom:2px}
+.meter{height:14px;background:#e8ebf2;border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.meter>div{height:100%;background:var(--bad);transition:width .3s}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eef1f7;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+.table-scroll{overflow-x:auto;border-radius:var(--radius)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+.pill.high{background:var(--bad-bg);color:var(--bad)}
+.pill.medium{background:var(--warn-bg);color:var(--warn)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.open{background:#e8ebfb;color:var(--accent-dark)}
+textarea{width:100%;min-height:130px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fcfcfd}
+select,input[type="text"]{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;font-size:14px;max-width:100%}
+.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.muted{color:var(--muted);font-size:14px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.exception{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:14px 16px;margin-bottom:10px}
+.exception.resolved{opacity:.62}
+.exception .head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.exception .title{font-weight:700}
+.exception p{margin:6px 0;color:var(--muted);font-size:14px}
+.filters button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+footer{background:var(--navy);color:#c7d0e4;padding:26px 0;font-size:14px}
+footer strong{color:#fff}
+.pkg{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.pkg .price{font-size:26px;font-weight:800}
+.pkg ul{margin:8px 0;padding-left:18px;color:var(--muted);font-size:14px}
+@media(max-width:640px){h1{font-size:26px}.kpi .value{font-size:26px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">CRM migration quality assurance</div>
+    <h1>DataBridge QA<span class="badge">Concept demo</span></h1>
+    <p class="sub">Record counts matching is not proof a migration worked. DataBridge reconciles source to destination record by record, field by field, and shows exactly what would break before go-live. Synthetic HubSpot migration data, no real customer records.</p>
+  </div>
+</header>
+<nav class="tabs" aria-label="Demo sections">
+  <div class="wrap" role="tablist">
+    <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-tab="ingest" aria-selected="false">Ingest and mapping</button>
+    <button role="tab" data-tab="recon" aria-selected="false">Reconciliation</button>
+    <button role="tab" data-tab="quality" aria-selected="false">Duplicates and associations</button>
+    <button role="tab" data-tab="exceptions" aria-selected="false">Exception workspace</button>
+    <button role="tab" data-tab="exports" aria-selected="false">Exports and audit</button>
+  </div>
+</nav>
+<main class="wrap">
+  <section class="panel active" id="panel-overview" aria-label="Overview">
+    <h2>Equal counts, hidden errors</h2>
+    <p class="lede" id="dataset-line"></p>
+    <div class="steps" aria-label="Workflow"><span class="step"><b>1</b> Ingest</span><span class="step"><b>2</b> Map fields</span><span class="step"><b>3</b> Reconcile</span><span class="step"><b>4</b> Resolve exceptions</span><span class="step"><b>5</b> Export accepted records</span></div>
+    <div class="alert bad" id="equal-count-alert"></div>
+    <div class="grid kpis" id="kpis"></div>
+    <div class="card" style="margin-top:16px">
+      <h3 style="margin-top:0">Migration readiness</h3>
+      <div class="meter" role="img" aria-label="Readiness score meter"><div id="readiness-bar"></div></div>
+      <p id="readiness-line" style="margin:4px 0"></p>
+      <p class="muted">Score drops 4 points per open high severity exception and 2 per medium. Any open high severity item prevents a ready verdict, and blocking dataset or mapping problems cap the score at 39. Nothing is auto-approved and ambiguous identities are never auto-paired.</p>
+      <h3>Before and after your decisions</h3>
+      <div class="table-scroll"><table><thead><tr><th>Measure</th><th>At ingest</th><th>Now</th></tr></thead><tbody id="before-after"></tbody></table></div>
+      <div class="row">
+        <button class="btn-primary" data-goto="exceptions">Open exception workspace</button>
+        <button data-goto="recon">See reconciliation</button>
+        <button id="reset-demo">Reset demo</button>
+      </div>
+    </div>
+    <h3>How to read this demo</h3>
+    <div class="grid two">
+      <div class="card"><strong>Source is read-only.</strong><p class="muted">The legacy CRM export is never modified. Fixes land on a destination working copy only. Source fingerprint: <span class="mono" id="source-fingerprint"></span>. Destination original fingerprint: <span class="mono" id="dest-fingerprint"></span>. Both stay identical after every fix.</p></div>
+      <div class="card"><strong>Every exception needs a human call.</strong><p class="muted">Approve as-is, apply the suggested fix, enter a validated correction, add a missing record to the destination copy, or exclude the record so it cannot export. Reopening undoes the decision. Decisions and the audit log persist across refresh.</p></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-ingest" aria-label="Ingest and mapping">
+    <h2>Ingest and field mapping</h2>
+    <p class="lede">Load the sample migration, or paste and upload your own source and destination CSV files. Then adjust which source column feeds each HubSpot field and rerun the audit. Files are parsed in your browser and never uploaded.</p>
+    <div class="row">
+      <button class="btn-primary" id="load-sample">Load sample HubSpot migration</button>
+      <span class="muted" id="ingest-status"></span>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3 style="margin-top:0">Source dataset (legacy CRM)</h3>
+        <textarea id="source-input" aria-label="Source CSV"></textarea>
+        <div class="row"><label class="muted">Upload CSV <input type="file" id="source-file" accept=".csv,text/csv"></label></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Destination dataset (HubSpot)</h3>
+        <textarea id="dest-input" aria-label="Destination CSV"></textarea>
+        <div class="row"><label class="muted">Upload CSV <input type="file" id="dest-file" accept=".csv,text/csv"></label></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3 style="margin-top:0">Destination companies (for association checks)</h3>
+      <textarea id="companies-input" aria-label="Companies CSV" placeholder="name,domain,industry,employees"></textarea>
+      <div class="row"><label class="muted">Upload companies CSV <input type="file" id="companies-file" accept=".csv,text/csv"></label></div>
+    </div>
+    <h3>Field mapping: HubSpot field receives source column</h3>
+    <p class="muted">Required fields must be mapped to a real source column. A missing required mapping is a blocking error, not a silent skip.</p>
+    <div class="table-scroll"><table id="mapping-table">
+      <thead><tr><th>HubSpot field</th><th>Type</th><th>Required</th><th>Source column</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="row">
+      <button class="btn-primary" id="run-audit">Run audit with this mapping</button>
+      <span class="muted" id="mapping-status">Changing the mapping reruns reconciliation, validation and readiness from scratch.</span>
+    </div>
+    <h3>Destination companies used for association checks</h3>
+    <div class="table-scroll"><table id="companies-table">
+      <thead><tr><th>Company</th><th>Domain</th><th>Industry</th><th>Employees</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel" id="panel-recon" aria-label="Reconciliation">
+    <h2>Source to destination reconciliation</h2>
+    <p class="lede">Records match on stable identifier first, then email, then exact name plus company. If a key matches several different destination records, nothing is paired: the match is flagged ambiguous for human verification.</p>
+    <h3>Missing in destination</h3>
+    <div class="table-scroll"><table id="missing-table"><thead><tr><th>Source row</th><th>Name</th><th>Email</th><th>Company</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+    <h3>Unexpected in destination</h3>
+    <div class="table-scroll"><table id="unexpected-table"><thead><tr><th>Destination row</th><th>Name</th><th>Email</th><th>Company</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+    <h3>Ambiguous identity matches</h3>
+    <div class="table-scroll"><table id="ambiguous-table"><thead><tr><th>Source row</th><th>Name</th><th>Candidate destination rows</th><th>Matched by</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <h3>Field-level discrepancies on matched records</h3>
+    <div class="table-scroll"><table id="discrepancy-table"><thead><tr><th>Field</th><th>Source value</th><th>Destination value</th><th>Rows</th><th>Severity</th></tr></thead><tbody></tbody></table></div>
+    <h3>Matched pairs</h3>
+    <p class="muted" id="pairs-line"></p>
+    <div class="row"><label class="muted">Inspect one pair field by field
+      <select id="pair-select" aria-label="Matched pair to inspect"></select></label></div>
+    <div class="table-scroll"><table id="pair-diff-table"><thead><tr><th>Field</th><th>Source value</th><th>Destination value</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="panel" id="panel-quality" aria-label="Duplicates and associations">
+    <h2>Duplicates, schema and associations</h2>
+    <p class="lede">Exact duplicates share an email. Possible duplicates have near-identical names at the same company and always need a human decision. Association checks confirm every contact points at a real destination company.</p>
+    <h3>Duplicate detection</h3>
+    <div class="table-scroll"><table id="dup-table"><thead><tr><th>Side</th><th>Type</th><th>Rows</th><th>Detail</th><th>Confidence</th></tr></thead><tbody></tbody></table></div>
+    <h3>Schema and data type validation</h3>
+    <div class="table-scroll"><table id="schema-table"><thead><tr><th>Side</th><th>Row</th><th>Field</th><th>Value</th><th>Problem</th><th>Severity</th></tr></thead><tbody></tbody></table></div>
+    <h3>Company to contact association validation</h3>
+    <div class="table-scroll"><table id="assoc-table"><thead><tr><th>Destination row</th><th>Contact</th><th>Company</th><th>Domain</th><th>Problem</th><th>Severity</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="panel" id="panel-exceptions" aria-label="Exception workspace">
+    <h2>Exception resolution workspace</h2>
+    <p class="lede">Work the list before go-live. Approve means the destination value is accepted as-is. Fix applies the source value to the destination working copy. Exclude drops the record from the migration set and from every export. Reopen undoes any decision, including restoring a corrected value. Original files are never touched.</p>
+    <div class="row filters" id="exception-filters" role="group" aria-label="Filter exceptions">
+      <button data-filter="all" aria-pressed="true">All</button>
+      <button data-filter="open" aria-pressed="false">Open</button>
+      <button data-filter="high" aria-pressed="false">High severity</button>
+      <button data-filter="resolved" aria-pressed="false">Resolved</button>
+    </div>
+    <p class="muted" id="exception-summary"></p>
+    <p class="error-text" id="exception-error" role="alert"></p>
+    <div id="exception-list"></div>
+  </section>
+
+  <section class="panel" id="panel-exports" aria-label="Exports and audit">
+    <h2>Exports and audit report</h2>
+    <p class="lede">Real downloads generated in your browser from the current state, including your exception decisions. Validated HubSpot import files (standard import headers, contacts key on email, companies on domain) are available only when the audit is Ready to migrate with at least one eligible record. Until then, CSV downloads are partial diagnostic files, clearly labelled not migration-ready.</p>
+    <div class="grid two">
+      <div class="card">
+        <h3 style="margin-top:0">Audit deliverables</h3>
+        <div class="row">
+          <button class="btn-primary" id="dl-audit-report">Download audit report (.md)</button>
+          <button id="dl-audit-csv">Download exceptions (.csv)</button>
+        </div>
+        <p class="muted">The report records counts, readiness, every exception and its decision, plus the source fingerprint proving the source was not modified.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0" id="export-kind-heading">Partial diagnostic exports (not migration-ready)</h3>
+        <div class="row">
+          <button id="dl-contacts">Contacts template</button>
+          <button id="dl-companies">Companies template</button>
+          <button id="dl-associations">Associations template</button>
+          <button id="dl-cleaned">Cleaned destination CSV</button>
+        </div>
+        <p class="muted" id="export-kind-note">Exports contain only records meeting the acceptance criteria: not excluded, required fields valid, no duplicate email, and no open exception tied to the row. Held-back records are listed with reasons, never silently dropped.</p>
+      </div>
+    </div>
+    <h3>Export preview: records held back</h3>
+    <p class="muted" id="export-summary"></p>
+    <div class="table-scroll"><table id="export-preview-table"><thead><tr><th>Destination row</th><th>Email</th><th>Why it is held back</th></tr></thead><tbody></tbody></table></div>
+    <h3>Audit log</h3>
+    <ul class="log" id="audit-log"></ul>
+    <h3>Service packages</h3>
+    <div class="grid pkg">
+      <div class="card"><strong>Starter: migration audit</strong><div class="price">$49</div><ul><li>One object, up to 5,000 records</li><li>Reconciliation and exception report</li><li>Readiness score with fix list</li><li>2 day turnaround</li></ul></div>
+      <div class="card"><strong>Professional: audit plus cleanup</strong><div class="price">$149</div><ul><li>Contacts and companies with associations</li><li>Deduplication plan and field mapping</li><li>Import-ready HubSpot templates</li><li>5 day turnaround</li></ul></div>
+      <div class="card"><strong>Advanced: migration QA partner</strong><div class="price">$299</div><ul><li>Multi-object dry runs before go-live</li><li>Custom validation rules</li><li>Post-migration verification pass</li><li>7 to 10 day turnaround</li></ul></div>
+    </div>
+    <p class="muted">Concept demo by Raish Anwar. Prices are starting points for scoped work, confirmed in writing before any project begins.</p>
+  </section>
+</main>
+<footer>
+  <div class="wrap"><strong>DataBridge QA</strong> is an independently developed concept demo with synthetic data. It is not affiliated with HubSpot. Built by Raish Anwar, AI Automation Developer.</div>
+</footer>
+<script>
+/* DataBridge QA core logic v2. Pure functions shared by browser demo and
+   Node tests. Original source AND destination records are read-only:
+   corrections land only on a destination working copy. Uncertain identity
+   matches are never auto-paired, empty datasets are never ready, and
+   exports contain only records meeting the acceptance criteria. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.DataBridge = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var LIFECYCLE = ['subscriber', 'lead', 'marketingqualifiedlead', 'salesqualifiedlead',
+    'opportunity', 'customer', 'evangelist', 'other'];
+  var ID_FIELDS = ['contact_id', 'legacy_id', 'external_id', 'hs_object_id', 'id'];
+
+  var FIELD_DEFS = [
+    { dest: 'firstname', label: 'First name', source: 'first_name', type: 'text', required: true },
+    { dest: 'lastname', label: 'Last name', source: 'last_name', type: 'text', required: true },
+    { dest: 'email', label: 'Email', source: 'email', type: 'email', required: true },
+    { dest: 'phone', label: 'Phone', source: 'phone', type: 'phone', required: false },
+    { dest: 'company', label: 'Company', source: 'company', type: 'text', required: false },
+    { dest: 'domain', label: 'Company domain', source: 'company_domain', type: 'domain', required: false },
+    { dest: 'lifecyclestage', label: 'Lifecycle stage', source: 'lifecycle_stage', type: 'lifecycle', required: false },
+    { dest: 'annualrevenue', label: 'Annual revenue', source: 'annual_revenue', type: 'number', required: false },
+    { dest: 'hs_last_activity_date', label: 'Last activity date', source: 'last_activity_date', type: 'date', required: false },
+    { dest: 'hubspot_owner_id', label: 'Owner', source: 'owner', type: 'text', required: false }
+  ];
+
+  function defaultMapping() {
+    var m = {};
+    FIELD_DEFS.forEach(function (f) { m[f.dest] = f.source; });
+    return m;
+  }
+  function fieldDef(dest) {
+    return FIELD_DEFS.filter(function (f) { return f.dest === dest; })[0] || null;
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o === undefined ? null : o)); }
+
+  /* CSV parsing with malformed-input reporting. Duplicate headers and an
+     unterminated quote are errors, never silently merged. */
+  function parseCSV(text) {
+    var rows = [], row = [], cell = '', quoted = false, i, ch, errors = [];
+    text = String(text || '').replace(/^﻿/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    for (i = 0; i < text.length; i++) {
+      ch = text[i];
+      if (quoted) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+        } else cell += ch;
+      } else if (ch === '"' && cell === '') quoted = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (quoted) errors.push('unterminated quoted field');
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    rows = rows.filter(function (r) { return r.some(function (c) { return c.trim() !== ''; }); });
+    if (!rows.length) return { headers: [], records: [], errors: errors };
+    var headers = rows[0].map(function (h) { return h.trim(); });
+    var seen = {};
+    headers.forEach(function (h) {
+      if (!h) errors.push('empty column header');
+      else if (seen[h]) errors.push('duplicate column header: ' + h);
+      seen[h] = true;
+    });
+    var records = rows.slice(1).map(function (r, ri) {
+      if (r.length !== headers.length) {
+        errors.push('row ' + (ri + 2) + ' has ' + r.length + ' fields, expected ' + headers.length);
+      }
+      var o = {};
+      headers.forEach(function (h, j) { if (!(h in o)) o[h] = (r[j] === undefined ? '' : r[j]).trim(); });
+      return o;
+    });
+    return { headers: headers, records: records, errors: errors };
+  }
+
+  /* CSV writing with formula-injection defence: a cell a spreadsheet would
+     execute (=, +, -, @, tab, carriage return led) is apostrophe-prefixed,
+     except a plain signed number which stays numeric. */
+  function csvCell(v) {
+    v = v === undefined || v === null ? '' : String(v);
+    if (/^[=+\-@\t\r|%]/.test(v) && !/^[+-]?(\d+\.?\d*|\.\d+)$/.test(v.trim())) v = "'" + v;
+    return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function toCSV(headers, records) {
+    var lines = [headers.map(csvCell).join(',')];
+    records.forEach(function (r) {
+      lines.push(headers.map(function (h, j) {
+        return csvCell(Array.isArray(r) ? r[j] : r[h]);
+      }).join(','));
+    });
+    return lines.join('\n') + '\n';
+  }
+
+  function norm(v) { return String(v === undefined || v === null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' '); }
+  function digits(v) { return String(v || '').replace(/\D/g, ''); }
+  function isMissing(v) { return v === undefined || v === null || String(v).trim() === ''; }
+
+  /* Strict numeric parsing. Missing is null, never zero. Accepts plain
+     numbers, correctly grouped thousands, one leading currency symbol and
+     accounting parentheses. Rejects text, hex, Infinity, bad grouping. */
+  function parseNumber(value) {
+    if (isMissing(value)) return null;
+    var v = String(value).trim(), negative = false;
+    if (/^\(.*\)$/.test(v)) { negative = true; v = v.slice(1, -1).trim(); }
+    v = v.replace(/^[$€£]\s?/, '');
+    if (!/^[+-]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(v) && !/^[+-]?\.\d+$/.test(v)) return NaN;
+    var n = Number(v.replace(/,/g, ''));
+    return negative ? -Math.abs(n) : n;
+  }
+
+  function levenshtein(a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) d.push([i]);
+    for (j = 0; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1,
+        d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    return d[m][n];
+  }
+  function similarity(a, b) {
+    a = norm(a); b = norm(b);
+    if (!a && !b) return 1;
+    if (!a || !b) return 0;
+    return 1 - levenshtein(a, b) / Math.max(a.length, b.length);
+  }
+  function fingerprint(records) {
+    var s = JSON.stringify(records), h = 5381, i;
+    for (i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return 'fp-' + h.toString(16);
+  }
+
+  function validateValue(type, value) {
+    var v = String(value === undefined || value === null ? '' : value).trim();
+    if (!v) return null;
+    if (/[\x00-\x08\x0e-\x1f]/.test(v)) return 'contains control characters';
+    if (type === 'email') {
+      return /^[^\s@<>()[\]\\,;:"']+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(v) &&
+        /\.[a-z]{2,}$/i.test(v) ? null : 'not a valid email address';
+    }
+    if (type === 'domain') {
+      return /^(?=.{4,253}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(v)
+        ? null : 'not a valid domain';
+    }
+    if (type === 'number') {
+      var n = parseNumber(v);
+      return (n !== null && isFinite(n)) ? null : 'not a valid number';
+    }
+    if (type === 'date') {
+      var m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return 'not an ISO date (YYYY-MM-DD)';
+      var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      return (d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3])
+        ? null : 'not a real calendar date';
+    }
+    if (type === 'lifecycle') return LIFECYCLE.indexOf(norm(v)) >= 0 ? null : 'not a HubSpot lifecycle stage';
+    if (type === 'phone') {
+      if (!/^\+?[0-9\s().-]+$/.test(v)) return 'phone contains invalid characters';
+      var dcount = digits(v).length;
+      return (dcount >= 7 && dcount <= 15) ? null : 'phone must have 7 to 15 digits';
+    }
+    return null;
+  }
+
+  /* Required mappings must exist and point at a real source column.
+     Optional mappings pointing nowhere are also blocking: the operator
+     asked for that field, so silently dropping it would hide data loss. */
+  function mappingIssues(mapping, sourceHeaders, destHeaders) {
+    var issues = [];
+    mapping = mapping || {};
+    FIELD_DEFS.forEach(function (f) {
+      var col = mapping[f.dest];
+      if (!col) {
+        if (f.required) issues.push({ field: f.dest, label: f.label, blocking: true,
+          problem: 'required field has no source column mapped' });
+      } else if (sourceHeaders && sourceHeaders.length && sourceHeaders.indexOf(col) < 0) {
+        issues.push({ field: f.dest, label: f.label, blocking: true,
+          problem: 'mapped source column "' + col + '" does not exist in the source file' });
+      }
+      if (destHeaders && destHeaders.length && destHeaders.indexOf(f.dest) < 0 && f.required) {
+        issues.push({ field: f.dest, label: f.label, blocking: true,
+          problem: 'required destination column "' + f.dest + '" is missing from the destination file' });
+      }
+    });
+    return issues;
+  }
+
+  function validateSchema(records, mapping, side, excludedRows) {
+    var issues = [], excluded = excludedRows || [];
+    records.forEach(function (r, idx) {
+      if (excluded.indexOf(idx + 1) >= 0) return;
+      FIELD_DEFS.forEach(function (f) {
+        var header = side === 'source' ? mapping[f.dest] : f.dest;
+        if (!header) return;
+        var value = r[header];
+        if (f.required && isMissing(value)) {
+          issues.push({ side: side, row: idx + 1, field: f.dest, label: f.label,
+            value: '', problem: 'required field is empty', severity: 'high' });
+          return;
+        }
+        var problem = validateValue(f.type, value);
+        if (problem) issues.push({ side: side, row: idx + 1, field: f.dest, label: f.label,
+          value: value, problem: problem, severity: f.required ? 'high' : 'medium' });
+      });
+    });
+    return issues;
+  }
+
+  function personKey(r, mapping, side) {
+    var get = function (dest) { return r[side === 'source' ? mapping[dest] : dest] || ''; };
+    var stableId = '';
+    ID_FIELDS.forEach(function (k) { if (!stableId && !isMissing(r[k])) stableId = norm(r[k]); });
+    return { email: norm(get('email')),
+      name: norm(get('firstname') + ' ' + get('lastname')),
+      company: norm(get('company')), stableId: stableId };
+  }
+
+  function findDuplicates(records, mapping, side, excludedRows) {
+    var excluded = excludedRows || [];
+    var keys = records.map(function (r) { return personKey(r, mapping, side); });
+    var exact = [], fuzzy = [], i, j;
+    for (i = 0; i < records.length; i++) for (j = i + 1; j < records.length; j++) {
+      if (excluded.indexOf(i + 1) >= 0 || excluded.indexOf(j + 1) >= 0) continue;
+      var a = keys[i], b = keys[j];
+      if (a.email && a.email === b.email) {
+        exact.push({ side: side, rows: [i + 1, j + 1], email: a.email, name: a.name });
+      } else if (a.stableId && a.stableId === b.stableId) {
+        exact.push({ side: side, rows: [i + 1, j + 1], email: a.email, name: a.name,
+          stableId: a.stableId });
+      } else if (a.company && a.company === b.company && a.name && b.name) {
+        var score = similarity(a.name, b.name);
+        if (score >= 0.85 && (a.name !== b.name || a.email !== b.email) &&
+            !fuzzy.some(function (f) { return f.company === a.company &&
+              f.names[0] === a.name && f.names[1] === b.name; })) {
+          fuzzy.push({ side: side, rows: [i + 1, j + 1], names: [a.name, b.name],
+            company: a.company, confidence: Math.round(score * 100) });
+        }
+      }
+    }
+    return { exact: exact, fuzzy: fuzzy };
+  }
+
+  function valuesEqual(type, a, b) {
+    var aMiss = isMissing(a), bMiss = isMissing(b);
+    if (aMiss || bMiss) return aMiss && bMiss; /* missing is not zero, not empty-string-equal to a value */
+    if (type === 'phone') return digits(a) === digits(b);
+    if (type === 'number') {
+      var na = parseNumber(a), nb = parseNumber(b);
+      if (na === null || nb === null || !isFinite(na) || !isFinite(nb)) return norm(a) === norm(b);
+      return na === nb;
+    }
+    if (type === 'email' || type === 'domain' || type === 'lifecycle') return norm(a) === norm(b);
+    return norm(a) === norm(b);
+  }
+
+  /* Reconciliation. Match order: stable identifier, then email, then exact
+     name plus company. If a key matches more than one unused destination
+     row the match is ambiguous: it is NOT paired, the candidates are held
+     out of "unexpected", and a human must verify identity. */
+  function reconcile(source, dest, mapping, options) {
+    options = options || {};
+    var exSrc = options.excludedSourceRows || [], exDst = options.excludedDestRows || [];
+    var usedDest = {}, heldDest = {}, pairs = [], missing = [], ambiguous = [];
+    var destKeys = dest.map(function (r) { return personKey(r, mapping, 'destination'); });
+    function candidates(pred) {
+      var out = [];
+      dest.forEach(function (r, j) {
+        if (!usedDest[j] && !heldDest[j] && exDst.indexOf(j + 1) < 0 && pred(destKeys[j])) out.push(j);
+      });
+      return out;
+    }
+    source.forEach(function (r, si) {
+      if (exSrc.indexOf(si + 1) >= 0) return;
+      var sk = personKey(r, mapping, 'source');
+      var attempts = [];
+      if (sk.stableId) attempts.push({ via: 'stable id', list: candidates(function (k) { return k.stableId === sk.stableId; }) });
+      if (sk.email) attempts.push({ via: 'email', list: candidates(function (k) { return k.email === sk.email; }) });
+      if (sk.name && sk.company) attempts.push({ via: 'name and company',
+        list: candidates(function (k) { return k.name === sk.name && k.company === sk.company; }) });
+      var done = false;
+      for (var t = 0; t < attempts.length && !done; t++) {
+        var list = attempts[t].list;
+        var identical = list.length > 1 && list.every(function (j) {
+          var k = destKeys[j], first = destKeys[list[0]];
+          return k.email === first.email && k.name === first.name &&
+            k.company === first.company && k.stableId === first.stableId;
+        });
+        if (list.length === 1 || identical) {
+          usedDest[list[0]] = true;
+          pairs.push({ sourceRow: si + 1, destRow: list[0] + 1, via: attempts[t].via });
+          done = true;
+        } else if (list.length > 1) {
+          list.forEach(function (j) { heldDest[j] = true; });
+          ambiguous.push({ sourceRow: si + 1, destRows: list.map(function (j) { return j + 1; }),
+            via: attempts[t].via, name: sk.name, email: sk.email, company: sk.company });
+          done = true;
+        }
+      }
+      if (!done) {
+        missing.push({ sourceRow: si + 1, name: sk.name, email: sk.email, company: sk.company,
+          duplicateEmail: !!(sk.email && destKeys.some(function (k, j) {
+            return k.email === sk.email && exDst.indexOf(j + 1) < 0; })) });
+      }
+    });
+    var unexpected = [];
+    dest.forEach(function (r, di) {
+      if (exDst.indexOf(di + 1) >= 0 || usedDest[di] || heldDest[di]) return;
+      var k = destKeys[di];
+      unexpected.push({ destRow: di + 1, name: k.name, email: k.email, company: k.company,
+        duplicateEmail: !!(k.email && destKeys.some(function (o, oi) {
+          return oi !== di && o.email === k.email && exDst.indexOf(oi + 1) < 0; })) });
+    });
+    var discrepancies = [];
+    pairs.forEach(function (p) {
+      FIELD_DEFS.forEach(function (f) {
+        if (!mapping[f.dest]) return;
+        var sv = source[p.sourceRow - 1][mapping[f.dest]] || '';
+        var dv = dest[p.destRow - 1][f.dest] || '';
+        if (!valuesEqual(f.type, sv, dv)) {
+          discrepancies.push({ sourceRow: p.sourceRow, destRow: p.destRow, field: f.dest,
+            label: f.label, sourceValue: sv, destValue: dv,
+            severity: f.required ? 'high' : 'medium' });
+        }
+      });
+    });
+    return { pairs: pairs, missing: missing, unexpected: unexpected,
+      ambiguous: ambiguous, discrepancies: discrepancies };
+  }
+
+  /* Association validation, including duplicate contact-to-company links
+     and duplicate or invalid company records themselves. */
+  function validateAssociations(dest, companies, excludedRows) {
+    var excluded = excludedRows || [], issues = [];
+    var byName = {}, byDomain = {}, seenDomain = {}, seenName = {};
+    (companies || []).forEach(function (c, ci) {
+      var dn = norm(c.domain), nm = norm(c.name);
+      if (!nm) issues.push({ destRow: 0, companyRow: ci + 1, name: '', company: c.name || '',
+        domain: c.domain || '', problem: 'company record has no name', severity: 'high' });
+      if (dn && validateValue('domain', c.domain)) {
+        issues.push({ destRow: 0, companyRow: ci + 1, name: '', company: c.name || '',
+          domain: c.domain, problem: 'company domain is not a valid domain', severity: 'high' });
+      }
+      if (dn && seenDomain[dn]) {
+        issues.push({ destRow: 0, companyRow: ci + 1, name: '', company: c.name || '',
+          domain: c.domain, problem: 'duplicate company domain, associations would be ambiguous',
+          severity: 'high' });
+      }
+      if (nm && seenName[nm] && seenName[nm] !== dn) {
+        issues.push({ destRow: 0, companyRow: ci + 1, name: '', company: c.name || '',
+          domain: c.domain || '', problem: 'duplicate company name with a different domain',
+          severity: 'medium' });
+      }
+      if (dn) seenDomain[dn] = true;
+      if (nm) seenName[nm] = dn;
+      if (nm && !byName[nm]) byName[nm] = c;
+      if (dn && !byDomain[dn]) byDomain[dn] = c;
+    });
+    var seenLink = {};
+    dest.forEach(function (r, idx) {
+      if (excluded.indexOf(idx + 1) >= 0) return;
+      var company = norm(r.company), domain = norm(r.domain);
+      var name = norm((r.firstname || '') + ' ' + (r.lastname || ''));
+      if (!company && !domain) return;
+      var linkKey = norm(r.email) + '|' + domain;
+      if (norm(r.email) && domain && seenLink[linkKey]) {
+        issues.push({ destRow: idx + 1, name: name, company: r.company, domain: r.domain,
+          problem: 'duplicate contact to company association for this email and domain',
+          severity: 'medium' });
+        return;
+      }
+      if (norm(r.email) && domain) seenLink[linkKey] = true;
+      if (domain && validateValue('domain', r.domain)) {
+        issues.push({ destRow: idx + 1, name: name, company: r.company, domain: r.domain,
+          problem: 'contact domain is not a valid domain', severity: 'medium' });
+        return;
+      }
+      var byN = byName[company], byD = byDomain[domain];
+      if (!byN && !byD) {
+        issues.push({ destRow: idx + 1, name: name, company: r.company, domain: r.domain,
+          problem: 'company not found in destination, contact would be orphaned', severity: 'high' });
+      } else if (byN && domain && norm(byN.domain) !== domain) {
+        issues.push({ destRow: idx + 1, name: name, company: r.company, domain: r.domain,
+          problem: 'domain belongs to a different company than the company name', severity: 'medium' });
+      } else if (byD && company && norm(byD.name) !== company) {
+        issues.push({ destRow: idx + 1, name: name, company: r.company, domain: r.domain,
+          problem: 'company name does not match the company that owns this domain', severity: 'medium' });
+      }
+    });
+    return issues;
+  }
+
+  function exceptionKey(kind, side, row, field, extra) {
+    return [kind, side || '', row || '', field || '', extra || ''].join(':');
+  }
+
+  function buildExceptions(analysis) {
+    var ex = [], n = 0;
+    function add(kind, severity, title, detail, opts) {
+      opts = opts || {};
+      ex.push({ id: 'EX-' + (++n), key: opts.key || exceptionKey(kind, opts.side, opts.destRow || opts.sourceRow, opts.field, title),
+        kind: kind, severity: severity, title: title, detail: detail,
+        fix: opts.fix || null, status: 'open', blocking: !!opts.blocking,
+        side: opts.side || null, sourceRow: opts.sourceRow || null,
+        destRow: opts.destRow || null, field: opts.field || null,
+        excludeTarget: opts.excludeTarget || null, destRows: opts.destRows || null,
+        correctable: opts.correctable || null });
+    }
+    (analysis.datasetIssues || []).forEach(function (d) {
+      add('dataset', 'high', d.title, d.detail, { blocking: true, key: 'dataset:' + d.title });
+    });
+    (analysis.mappingIssues || []).forEach(function (mi) {
+      add('mapping', 'high', 'Mapping problem: ' + mi.label, mi.problem + '. Fix the mapping and rerun the audit.',
+        { blocking: true, field: mi.field, key: 'mapping:' + mi.field + ':' + mi.problem });
+    });
+    analysis.recon.ambiguous.forEach(function (amb) {
+      add('ambiguous', 'high', 'Ambiguous identity match: ' + (amb.name || amb.email),
+        'Source row ' + amb.sourceRow + ' matches destination rows ' + amb.destRows.join(', ') +
+        ' by ' + amb.via + '. A human must verify which record is the same person. Nothing was auto-paired.',
+        { sourceRow: amb.sourceRow, destRows: amb.destRows.slice(), key: 'ambiguous:' + amb.sourceRow + ':' + amb.destRows.join('-') });
+    });
+    analysis.recon.missing.forEach(function (m) {
+      if (m.duplicateEmail) add('missing', 'medium', 'Duplicate source row: ' + (m.name || m.email),
+        'Source row ' + m.sourceRow + ' repeats an email already matched in the destination, so it has no separate destination record. Confirm it is a duplicate before excluding.',
+        { sourceRow: m.sourceRow, excludeTarget: { side: 'source', row: m.sourceRow } });
+      else add('missing', 'high', 'Missing in destination: ' + (m.name || m.email),
+        'Source row ' + m.sourceRow + ' (' + (m.email || 'no email') + ', ' + m.company + ') has no destination record.',
+        { sourceRow: m.sourceRow, excludeTarget: { side: 'source', row: m.sourceRow },
+          fix: { type: 'add-record', sourceRow: m.sourceRow } });
+    });
+    analysis.recon.unexpected.forEach(function (u) {
+      add('unexpected', 'medium',
+        (u.duplicateEmail ? 'Duplicate destination row: ' : 'Unexpected in destination: ') + (u.name || u.email),
+        u.duplicateEmail
+          ? 'Destination row ' + u.destRow + ' repeats an email already matched to a source record. It looks like a duplicate import.'
+          : 'Destination row ' + u.destRow + ' (' + (u.email || 'no email') + ') has no source record. It may be a leftover or a duplicate import.',
+        { destRow: u.destRow, excludeTarget: { side: 'destination', row: u.destRow } });
+    });
+    analysis.recon.discrepancies.forEach(function (d) {
+      add('discrepancy', d.severity, d.label + ' differs for destination row ' + d.destRow,
+        'Source has "' + (d.sourceValue || '(empty)') + '", destination has "' + (d.destValue || '(empty)') + '".',
+        { sourceRow: d.sourceRow, destRow: d.destRow, field: d.field,
+          excludeTarget: { side: 'destination', row: d.destRow },
+          correctable: { destRow: d.destRow, field: d.field },
+          fix: d.sourceValue && !validateValue(fieldDef(d.field).type, d.sourceValue)
+            ? { type: 'set-field', destRow: d.destRow, field: d.field, value: d.sourceValue } : null });
+    });
+    ['source', 'destination'].forEach(function (side) {
+      analysis.duplicates[side].exact.forEach(function (d) {
+        add('duplicate', 'high', 'Exact duplicate in ' + side + ': ' + (d.email || d.stableId),
+          'Rows ' + d.rows.join(' and ') + ' share the same ' + (d.email ? 'email address' : 'stable identifier') + '.',
+          { side: side, sourceRow: side === 'source' ? d.rows[1] : null,
+            destRow: side === 'destination' ? d.rows[1] : null,
+            excludeTarget: { side: side, row: d.rows[1] },
+            key: 'duplicate:' + side + ':' + d.rows.join('-') });
+      });
+      analysis.duplicates[side].fuzzy.forEach(function (d) {
+        add('duplicate', 'medium', 'Possible duplicate in ' + side + ': ' + d.names.join(' / '),
+          'Rows ' + d.rows.join(' and ') + ' at ' + d.company + ', name similarity ' + d.confidence + '%. Needs a human decision, never auto-merged.',
+          { side: side, sourceRow: side === 'source' ? d.rows[1] : null,
+            destRow: side === 'destination' ? d.rows[1] : null,
+            excludeTarget: { side: side, row: d.rows[1] },
+            key: 'fuzzy:' + side + ':' + d.rows.join('-') });
+      });
+    });
+    analysis.schema.forEach(function (s) {
+      add('schema', s.severity, s.label + ' problem in ' + s.side + ' row ' + s.row,
+        '"' + (s.value || '(empty)') + '" ' + s.problem + '.',
+        { side: s.side, field: s.field,
+          sourceRow: s.side === 'source' ? s.row : null,
+          destRow: s.side === 'destination' ? s.row : null,
+          excludeTarget: { side: s.side, row: s.row },
+          correctable: s.side === 'destination' ? { destRow: s.row, field: s.field } : null,
+          key: 'schema:' + s.side + ':' + s.row + ':' + s.field });
+    });
+    analysis.associations.forEach(function (a) {
+      add('association', a.severity, 'Association problem: ' + (a.name || a.company),
+        'Company "' + a.company + '" (' + a.domain + '): ' + a.problem + '.',
+        { destRow: a.destRow || null,
+          excludeTarget: a.destRow ? { side: 'destination', row: a.destRow } : null,
+          correctable: a.destRow ? { destRow: a.destRow, field: 'domain' } : null,
+          key: 'association:' + (a.destRow || ('company' + a.companyRow)) + ':' + a.problem });
+    });
+    return ex;
+  }
+
+  function analyse(source, dest, companies, mapping, options) {
+    options = options || {};
+    source = source || []; dest = dest || []; companies = companies || [];
+    var datasetIssues = [];
+    if (!source.length) datasetIssues.push({ title: 'Source dataset is empty',
+      detail: 'No source records were loaded, so there is nothing to migrate. An empty dataset can never be migration-ready.' });
+    if (!dest.length) datasetIssues.push({ title: 'Destination dataset is empty',
+      detail: 'No destination records were loaded, so reconciliation cannot pass. An empty dataset can never be migration-ready.' });
+    (options.parseErrors || []).forEach(function (e) {
+      datasetIssues.push({ title: 'Malformed input file', detail: e + '. Fix the file and rerun.' });
+    });
+    var mIssues = mappingIssues(mapping, options.sourceHeaders, options.destHeaders);
+    var recon = reconcile(source, dest, mapping, options);
+    var duplicates = { source: findDuplicates(source, mapping, 'source', options.excludedSourceRows),
+      destination: findDuplicates(dest, mapping, 'destination', options.excludedDestRows) };
+    var schema = validateSchema(source, mapping, 'source', options.excludedSourceRows)
+      .concat(validateSchema(dest, mapping, 'destination', options.excludedDestRows));
+    var associations = validateAssociations(dest, companies, options.excludedDestRows);
+    var analysis = { sourceCount: source.length, destCount: dest.length,
+      companyCount: companies.length, recon: recon, duplicates: duplicates,
+      schema: schema, associations: associations, mappingIssues: mIssues,
+      datasetIssues: datasetIssues,
+      excludedSourceRows: (options.excludedSourceRows || []).slice(),
+      excludedDestRows: (options.excludedDestRows || []).slice() };
+    analysis.exceptions = buildExceptions(analysis);
+    analysis.eligibleCount = exportableRecords({ exceptions: analysis.exceptions,
+      destWorking: dest, excludedDestRows: analysis.excludedDestRows }).accepted.length;
+    analysis.readiness = readiness(analysis, analysis.exceptions, analysis.eligibleCount);
+    return analysis;
+  }
+
+  /* Readiness. Blocking problems (empty dataset, broken required mapping)
+     and zero eligible records cap the score below the ready band no matter
+     what else is resolved, including when every record was excluded. Any
+     open high severity exception also prevents a ready verdict. The same
+     eligible count gates validated migration exports (see exportStatus). */
+  function readiness(analysis, exceptions, eligibleCount) {
+    if (eligibleCount === undefined && analysis) eligibleCount = analysis.eligibleCount;
+    var open = exceptions.filter(function (e) { return e.status === 'open'; });
+    var penalty = 0;
+    open.forEach(function (e) { penalty += e.blocking ? 25 : (e.severity === 'high' ? 4 : 2); });
+    var score = Math.max(0, 100 - penalty);
+    var blocking = open.filter(function (e) { return e.blocking; }).length;
+    var high = open.filter(function (e) { return e.severity === 'high'; }).length;
+    var zeroEligible = eligibleCount === 0;
+    if (blocking || zeroEligible) score = Math.min(score, 39);
+    else if (high) score = Math.min(score, 89);
+    var verdict;
+    if (blocking) verdict = 'Not ready, blocking dataset or mapping problems must be fixed first';
+    else if (zeroEligible) verdict = 'Not ready, zero eligible records remain to migrate';
+    else if (!open.length) verdict = 'Ready to migrate';
+    else if (high) verdict = 'Not ready, high severity exceptions remain open';
+    else if (score >= 70) verdict = 'Migrate after reviewing the remaining medium items';
+    else verdict = 'Not ready, material data problems remain';
+    return { score: score, verdict: verdict, open: open.length, high: high,
+      blocking: blocking, eligibleCount: eligibleCount === undefined ? null : eligibleCount,
+      zeroEligible: zeroEligible,
+      ready: !open.length && !blocking && !zeroEligible };
+  }
+
+  /* Apply a suggested fix to a destination working copy. */
+  function applyFix(destWorking, exception) {
+    if (!exception.fix || exception.fix.type !== 'set-field') return false;
+    var row = destWorking[exception.fix.destRow - 1];
+    if (!row) return false;
+    row[exception.fix.field] = exception.fix.value;
+    return true;
+  }
+
+  function mappedRecord(sourceRow, mapping) {
+    var out = {};
+    FIELD_DEFS.forEach(function (f) {
+      out[f.dest] = mapping[f.dest] ? (sourceRow[mapping[f.dest]] || '') : '';
+    });
+    ID_FIELDS.forEach(function (k) { if (sourceRow[k]) out[k] = sourceRow[k]; });
+    return out;
+  }
+
+  /* Workspace state: originals frozen, working copy mutable, every decision
+     recorded so audit log, decisions and corrections persist together and
+     reconciliation is recalculated after each genuine correction. */
+  function createWorkspace(input) {
+    var source = (input.source || []).map(function (r) { return Object.freeze(clone(r)); });
+    var destOriginal = (input.dest || []).map(function (r) { return Object.freeze(clone(r)); });
+    Object.freeze(source); Object.freeze(destOriginal);
+    var state = {
+      source: source, destOriginal: destOriginal,
+      destWorking: destOriginal.map(function (r) { return clone(r); }),
+      companies: clone(input.companies || []),
+      mapping: clone(input.mapping || defaultMapping()),
+      sourceHeaders: input.sourceHeaders || [], destHeaders: input.destHeaders || [],
+      parseErrors: input.parseErrors || [],
+      datasetName: input.datasetName || 'Custom CSV audit',
+      excludedSourceRows: [], excludedDestRows: [],
+      decisions: {}, auditLog: [], analysis: null, exceptions: [], baseline: null
+    };
+    recalculate(state);
+    state.baseline = { score: state.analysis.readiness.score,
+      exceptions: state.exceptions.length,
+      pairs: state.analysis.recon.pairs.length,
+      missing: state.analysis.recon.missing.length,
+      unexpected: state.analysis.recon.unexpected.length,
+      discrepancies: state.analysis.recon.discrepancies.length };
+    return state;
+  }
+
+  function recalculate(state) {
+    state.analysis = analyse(state.source, state.destWorking, state.companies, state.mapping, {
+      sourceHeaders: state.sourceHeaders, destHeaders: state.destHeaders,
+      parseErrors: state.parseErrors,
+      excludedSourceRows: state.excludedSourceRows,
+      excludedDestRows: state.excludedDestRows });
+    var generated = state.analysis.exceptions, generatedKeys = {};
+    generated.forEach(function (e) {
+      generatedKeys[e.key] = true;
+      var d = state.decisions[e.key];
+      if (d && d.status === 'approved') e.status = 'approved';
+    });
+    /* Resolved items whose underlying issue disappeared after a genuine
+       fix or exclusion stay visible as history, so reopen can undo them. */
+    Object.keys(state.decisions).forEach(function (key) {
+      var d = state.decisions[key];
+      if (!generatedKeys[key] && d.snapshot) {
+        var hist = clone(d.snapshot);
+        hist.status = d.status;
+        generated.push(hist);
+      }
+    });
+    generated.forEach(function (e, i) { e.id = 'EX-' + (i + 1); });
+    state.exceptions = generated;
+    state.analysis.exceptions = generated;
+    state.analysis.eligibleCount = exportableRecords(state).accepted.length;
+    state.analysis.readiness = readiness(state.analysis, generated,
+      state.analysis.eligibleCount);
+    return state;
+  }
+
+  function logDecision(state, text) {
+    state.auditLog.push({ at: new Date().toISOString(), action: text });
+  }
+
+  /* Resolve one exception. Actions: approved, excluded, fixed, reopen.
+     correction = {field, value} for a manual destination correction.
+     Returns {ok, error}. Invalid corrections are rejected, never stored. */
+  function resolveException(state, key, action, correction) {
+    var e = state.exceptions.filter(function (x) { return x.key === key; })[0];
+    if (!e) return { ok: false, error: 'exception not found' };
+    if (action === 'reopen') {
+      var d = state.decisions[key];
+      if (!d) { e.status = 'open'; return { ok: true }; }
+      if (d.status === 'fixed' && d.undo) {
+        if (d.undo.type === 'set-field') {
+          var row = state.destWorking[d.undo.destRow - 1];
+          if (row) row[d.undo.field] = d.undo.previousValue;
+        } else if (d.undo.type === 'add-record') {
+          /* Remove the exact record that was added, matched by fingerprint. */
+          for (var i = state.destWorking.length - 1; i >= 0; i--) {
+            if (fingerprint([state.destWorking[i]]) === d.undo.recordFingerprint) {
+              state.destWorking.splice(i, 1); break;
+            }
+          }
+        }
+      }
+      if (d.status === 'excluded' && d.excludeTarget) {
+        var list = d.excludeTarget.side === 'source' ? state.excludedSourceRows : state.excludedDestRows;
+        var at = list.indexOf(d.excludeTarget.row);
+        if (at >= 0) list.splice(at, 1);
+      }
+      delete state.decisions[key];
+      logDecision(state, 'Reopened ' + e.title + ' (previous decision undone)');
+      recalculate(state);
+      return { ok: true };
+    }
+    if (e.status !== 'open') return { ok: false, error: 'exception is already ' + e.status + ', reopen it first' };
+    if (action === 'approved') {
+      if (e.blocking) return { ok: false, error: 'blocking dataset or mapping problems cannot be approved away, fix them and rerun' };
+      state.decisions[key] = { status: 'approved', snapshot: clone(e) };
+      logDecision(state, 'Approved as-is: ' + e.title);
+    } else if (action === 'excluded') {
+      if (!e.excludeTarget) return { ok: false, error: 'this exception has no single record to exclude' };
+      var target = e.excludeTarget;
+      var rows = target.side === 'source' ? state.excludedSourceRows : state.excludedDestRows;
+      if (rows.indexOf(target.row) < 0) rows.push(target.row);
+      state.decisions[key] = { status: 'excluded', snapshot: clone(e), excludeTarget: clone(target) };
+      logDecision(state, 'Excluded ' + target.side + ' row ' + target.row + ': ' + e.title);
+    } else if (action === 'fixed') {
+      var undo = null;
+      if (correction && correction.field) {
+        var def = fieldDef(correction.field);
+        if (!def) return { ok: false, error: 'unknown field ' + correction.field };
+        var destRow = correction.destRow || (e.correctable && e.correctable.destRow) || e.destRow;
+        if (!destRow || !state.destWorking[destRow - 1]) return { ok: false, error: 'no destination row to correct' };
+        if (def.required && isMissing(correction.value)) return { ok: false, error: def.label + ' is required and cannot be blank' };
+        var problem = validateValue(def.type, correction.value);
+        if (problem) return { ok: false, error: 'correction rejected: "' + correction.value + '" ' + problem };
+        undo = { type: 'set-field', destRow: destRow, field: correction.field,
+          previousValue: state.destWorking[destRow - 1][correction.field] || '' };
+        state.destWorking[destRow - 1][correction.field] = String(correction.value).trim();
+        logDecision(state, 'Corrected destination row ' + destRow + ' ' + def.label + ' to "' + correction.value + '"');
+      } else if (e.fix && e.fix.type === 'set-field') {
+        undo = { type: 'set-field', destRow: e.fix.destRow, field: e.fix.field,
+          previousValue: state.destWorking[e.fix.destRow - 1][e.fix.field] || '' };
+        if (!applyFix(state.destWorking, e)) return { ok: false, error: 'fix could not be applied' };
+        logDecision(state, 'Applied suggested fix: ' + e.title);
+      } else if (e.fix && e.fix.type === 'add-record') {
+        var srcRow = state.source[e.fix.sourceRow - 1];
+        if (!srcRow) return { ok: false, error: 'source row not found' };
+        var record = mappedRecord(srcRow, state.mapping);
+        var invalid = FIELD_DEFS.filter(function (f) {
+          return (f.required && isMissing(record[f.dest])) || validateValue(f.type, record[f.dest]);
+        });
+        if (invalid.length) {
+          return { ok: false, error: 'cannot add record, source values fail validation for: ' +
+            invalid.map(function (f) { return f.label; }).join(', ') };
+        }
+        state.destWorking.push(record);
+        undo = { type: 'add-record', recordFingerprint: fingerprint([record]) };
+        logDecision(state, 'Added missing source row ' + e.fix.sourceRow + ' to destination working copy');
+      } else {
+        return { ok: false, error: 'no suggested fix for this exception, enter a correction, approve, or exclude' };
+      }
+      state.decisions[key] = { status: 'fixed', snapshot: clone(e), undo: undo };
+    } else {
+      return { ok: false, error: 'unknown action ' + action };
+    }
+    recalculate(state);
+    return { ok: true };
+  }
+
+  function serializeWorkspace(state) {
+    return JSON.stringify({ v: 2, source: state.source, destOriginal: state.destOriginal,
+      destWorking: state.destWorking, companies: state.companies, mapping: state.mapping,
+      sourceHeaders: state.sourceHeaders, destHeaders: state.destHeaders,
+      parseErrors: state.parseErrors, datasetName: state.datasetName,
+      excludedSourceRows: state.excludedSourceRows, excludedDestRows: state.excludedDestRows,
+      decisions: state.decisions, auditLog: state.auditLog, baseline: state.baseline });
+  }
+  function deserializeWorkspace(json) {
+    var data = JSON.parse(json);
+    var state = createWorkspace({ source: data.source, dest: data.destOriginal,
+      companies: data.companies, mapping: data.mapping,
+      sourceHeaders: data.sourceHeaders, destHeaders: data.destHeaders,
+      parseErrors: data.parseErrors, datasetName: data.datasetName });
+    state.destWorking = data.destWorking;
+    state.excludedSourceRows = data.excludedSourceRows || [];
+    state.excludedDestRows = data.excludedDestRows || [];
+    state.decisions = data.decisions || {};
+    state.auditLog = data.auditLog || [];
+    if (data.baseline) state.baseline = data.baseline;
+    recalculate(state);
+    return state;
+  }
+
+  /* Migration acceptance criteria for export. A destination record exports
+     only when: it is not excluded, required fields are present and valid,
+     every mapped field value is valid, its email is not a duplicate of an
+     earlier exported record, and no open exception is tied to the row.
+     Approved exceptions waive their item; excluded rows never export. */
+  function exportableRecords(state) {
+    var accepted = [], blocked = [], seenEmail = {};
+    var openByRow = {};
+    state.exceptions.forEach(function (e) {
+      if (e.status === 'open') {
+        var rows = e.destRows || (e.destRow ? [e.destRow] : []);
+        rows.forEach(function (row) {
+          (openByRow[row] = openByRow[row] || []).push(e.title);
+        });
+      }
+    });
+    state.destWorking.forEach(function (r, idx) {
+      var row = idx + 1, reasons = [];
+      if (state.excludedDestRows.indexOf(row) >= 0) reasons.push('excluded by operator decision');
+      FIELD_DEFS.forEach(function (f) {
+        if (f.required && isMissing(r[f.dest])) reasons.push(f.label + ' is empty');
+        else {
+          var p = validateValue(f.type, r[f.dest]);
+          if (p) reasons.push(f.label + ' ' + p);
+        }
+      });
+      var email = norm(r.email);
+      if (email && seenEmail[email]) reasons.push('duplicate email, earlier record already exports');
+      (openByRow[row] || []).forEach(function (t) { reasons.push('open exception: ' + t); });
+      if (reasons.length) blocked.push({ row: row, email: r.email || '', reasons: reasons });
+      else { if (email) seenEmail[email] = true; accepted.push({ row: row, record: r }); }
+    });
+    return { accepted: accepted, blocked: blocked };
+  }
+
+  function auditCSV(analysis, exceptions) {
+    return toCSV(['exception_id', 'kind', 'severity', 'blocking', 'status', 'title', 'detail'],
+      exceptions.map(function (e) {
+        return { exception_id: e.id, kind: e.kind, severity: e.severity,
+          blocking: e.blocking ? 'yes' : 'no', status: e.status, title: e.title, detail: e.detail };
+      }));
+  }
+
+  function auditReport(state, meta) {
+    var a = state.analysis, r = a.readiness, exp = exportableRecords(state);
+    var lines = [
+      '# DataBridge QA migration audit report', '',
+      'Generated: ' + meta.generatedAt,
+      'Dataset: ' + state.datasetName + ' (synthetic demo data)',
+      'Source fingerprint: ' + fingerprint(state.source) + ' (original source never modified)',
+      'Destination fingerprint: ' + fingerprint(state.destOriginal) + ' (original destination never modified, fixes on working copy)', '',
+      '## Counts', '',
+      '- Source records: ' + a.sourceCount,
+      '- Destination records: ' + a.destCount,
+      '- Matched pairs: ' + a.recon.pairs.length,
+      '- Missing in destination: ' + a.recon.missing.length,
+      '- Unexpected in destination: ' + a.recon.unexpected.length,
+      '- Ambiguous identity matches awaiting verification: ' + a.recon.ambiguous.length,
+      '- Field discrepancies: ' + a.recon.discrepancies.length,
+      '- Excluded source rows: ' + (state.excludedSourceRows.join(', ') || 'none'),
+      '- Excluded destination rows: ' + (state.excludedDestRows.join(', ') || 'none'), '',
+      'Equal record counts do not prove a clean migration. This audit checks',
+      'record identity, field values, duplicates, schema and associations.', '',
+      '## Before and after', '',
+      '- Readiness at ingest: ' + state.baseline.score + '/100 with ' + state.baseline.exceptions + ' exceptions',
+      '- Readiness now: ' + r.score + '/100. ' + r.verdict + '.',
+      '- Open exceptions: ' + r.open + ' (' + r.high + ' high severity, ' + r.blocking + ' blocking)', '',
+      '## Export acceptance', '',
+      '- Records meeting acceptance criteria: ' + exp.accepted.length,
+      '- Records held back: ' + exp.blocked.length,
+      '- Validated migration import allowed: ' +
+        (exportStatus(state).validatedImportAllowed ? 'yes' : 'no'),
+      '- CSV export kind: ' + (exportStatus(state).validatedImportAllowed
+        ? 'validated migration import'
+        : 'partial diagnostic only, NOT migration-ready (' +
+          exportStatus(state).reasons.join('; ') + ')')
+    ];
+    exp.blocked.forEach(function (b) {
+      lines.push('  - destination row ' + b.row + ' (' + (b.email || 'no email') + '): ' + b.reasons.join('; '));
+    });
+    lines.push('', '## Exceptions and decisions', '');
+    state.exceptions.forEach(function (e) {
+      lines.push('- [' + e.status + '] ' + e.id + ' (' + e.kind + ', ' + e.severity +
+        (e.blocking ? ', blocking' : '') + ') ' + e.title);
+      lines.push('  ' + e.detail);
+    });
+    lines.push('', '## Audit log', '');
+    if (state.auditLog.length) state.auditLog.forEach(function (l) { lines.push('- ' + l.at + ' ' + l.action); });
+    else lines.push('- No operator decisions recorded yet.');
+    lines.push('', 'Prepared with DataBridge QA, a concept demo by Raish Anwar.', '');
+    return lines.join('\n');
+  }
+
+  /* One gate for readiness and exports, so they can never disagree. A
+     validated migration import is allowed only when the audit is ready:
+     no open exceptions, no blocking dataset or mapping problem, and at
+     least one eligible record. Anything else is a partial diagnostic
+     export: labelled in the filename and with an export_status column so
+     it cannot be mistaken for, or used as, a migration-ready import. */
+  function exportStatus(state) {
+    var exp = exportableRecords(state);
+    var open = state.exceptions.filter(function (e) { return e.status === 'open'; });
+    var blocking = open.filter(function (e) { return e.blocking; }).length;
+    var r = readiness(state.analysis, state.exceptions, exp.accepted.length);
+    var reasons = [];
+    if (blocking) reasons.push(blocking + ' blocking dataset or mapping problem(s) remain');
+    if (!exp.accepted.length) reasons.push('zero eligible records remain');
+    if (open.length && !blocking) reasons.push(open.length + ' exception(s) still open');
+    var validated = r.ready && !blocking && exp.accepted.length > 0;
+    return { eligibleCount: exp.accepted.length, heldBackCount: exp.blocked.length,
+      open: open.length, blocking: blocking, ready: r.ready,
+      validatedImportAllowed: validated, diagnosticOnly: !validated,
+      reasons: reasons,
+      filenames: validated ? {
+        contacts: 'hubspot-contacts-import.csv',
+        companies: 'hubspot-companies-import.csv',
+        associations: 'hubspot-associations-import.csv',
+        cleaned: 'databridge-cleaned-destination.csv'
+      } : {
+        contacts: 'partial-diagnostic-contacts-NOT-migration-ready.csv',
+        companies: 'partial-diagnostic-companies-NOT-migration-ready.csv',
+        associations: 'partial-diagnostic-associations-NOT-migration-ready.csv',
+        cleaned: 'partial-diagnostic-cleaned-destination-NOT-migration-ready.csv'
+      } };
+  }
+  function gatedCSV(state, headers, records, options) {
+    var status = state && state.exceptions ? exportStatus(state) : null;
+    if (options && options.validated && !(status && status.validatedImportAllowed)) return null;
+    if (status && status.validatedImportAllowed) return toCSV(headers, records);
+    return toCSV(['export_status'].concat(headers), records.map(function (r) {
+      var out = { export_status: 'DIAGNOSTIC_ONLY_NOT_MIGRATION_READY' };
+      headers.forEach(function (h) { out[h] = r[h]; });
+      return out;
+    }));
+  }
+
+  /* HubSpot import templates. Only acceptance-passing records export.
+     Companies dedupe on domain; associations dedupe and require a valid
+     contact email plus a known, valid company domain. */
+  function hubspotContactsCSV(state, options) {
+    var records = exportableRecords(state).accepted.map(function (x) { return x.record; });
+    return gatedCSV(state, ['First Name', 'Last Name', 'Email', 'Phone Number', 'Company Name',
+      'Company Domain Name', 'Lifecycle Stage', 'Annual Revenue', 'Last Activity Date', 'Contact Owner'],
+      records.map(function (r) {
+        return { 'First Name': r.firstname, 'Last Name': r.lastname, 'Email': r.email,
+          'Phone Number': r.phone, 'Company Name': r.company, 'Company Domain Name': r.domain,
+          'Lifecycle Stage': r.lifecyclestage, 'Annual Revenue': r.annualrevenue,
+          'Last Activity Date': r.hs_last_activity_date, 'Contact Owner': r.hubspot_owner_id };
+      }), options);
+  }
+  function validCompanies(companies) {
+    var seen = {}, out = [];
+    (companies || []).forEach(function (c) {
+      var dn = norm(c.domain);
+      if (!norm(c.name) || !dn || validateValue('domain', c.domain) || seen[dn]) return;
+      seen[dn] = true; out.push(c);
+    });
+    return out;
+  }
+  function hubspotCompaniesCSV(stateOrCompanies, options) {
+    var state = stateOrCompanies && stateOrCompanies.exceptions ? stateOrCompanies : null;
+    var companies = state ? state.companies : stateOrCompanies;
+    return gatedCSV(state, ['Company Name', 'Company Domain Name', 'Industry', 'Number of Employees'],
+      validCompanies(companies).map(function (c) {
+        return { 'Company Name': c.name, 'Company Domain Name': c.domain,
+          'Industry': c.industry || '', 'Number of Employees': c.employees || '' };
+      }), options);
+  }
+  function hubspotAssociationsCSV(state, options) {
+    var byDomain = {};
+    validCompanies(state.companies).forEach(function (c) { byDomain[norm(c.domain)] = c; });
+    var seen = {}, rows = [];
+    exportableRecords(state).accepted.forEach(function (x) {
+      var r = x.record, c = byDomain[norm(r.domain)];
+      var key = norm(r.email) + '|' + norm(r.domain);
+      if (!r.email || validateValue('email', r.email) || !c || seen[key]) return;
+      seen[key] = true;
+      rows.push({ 'Contact Email': r.email, 'Company Domain Name': c.domain, 'Association Label': 'Primary' });
+    });
+    return gatedCSV(state, ['Contact Email', 'Company Domain Name', 'Association Label'], rows, options);
+  }
+  function cleanedDestinationCSV(state, options) {
+    var headers = FIELD_DEFS.map(function (f) { return f.dest; });
+    return gatedCSV(state, headers,
+      exportableRecords(state).accepted.map(function (x) { return x.record; }), options);
+  }
+  function parseCompaniesCSV(text) {
+    var parsed = parseCSV(text);
+    var pick = function (r, names) {
+      for (var i = 0; i < names.length; i++) if (r[names[i]] !== undefined) return r[names[i]];
+      return '';
+    };
+    return { errors: parsed.errors, companies: parsed.records.map(function (r) {
+      return { name: pick(r, ['name', 'company', 'Company Name', 'company_name']),
+        domain: pick(r, ['domain', 'Company Domain Name', 'company_domain']),
+        industry: pick(r, ['industry', 'Industry']),
+        employees: pick(r, ['employees', 'Number of Employees', 'employee_count']) };
+    }) };
+  }
+
+  return { FIELD_DEFS: FIELD_DEFS, LIFECYCLE: LIFECYCLE, defaultMapping: defaultMapping,
+    fieldDef: fieldDef, parseCSV: parseCSV, toCSV: toCSV, csvCell: csvCell, norm: norm,
+    isMissing: isMissing, parseNumber: parseNumber, similarity: similarity,
+    fingerprint: fingerprint, validateValue: validateValue, validateSchema: validateSchema,
+    mappingIssues: mappingIssues, findDuplicates: findDuplicates, reconcile: reconcile,
+    validateAssociations: validateAssociations, analyse: analyse, readiness: readiness,
+    applyFix: applyFix, createWorkspace: createWorkspace, recalculate: recalculate,
+    resolveException: resolveException, serializeWorkspace: serializeWorkspace,
+    deserializeWorkspace: deserializeWorkspace, exportableRecords: exportableRecords,
+    exportStatus: exportStatus,
+    auditCSV: auditCSV, auditReport: auditReport, hubspotContactsCSV: hubspotContactsCSV,
+    hubspotCompaniesCSV: hubspotCompaniesCSV, hubspotAssociationsCSV: hubspotAssociationsCSV,
+    cleanedDestinationCSV: cleanedDestinationCSV, parseCompaniesCSV: parseCompaniesCSV,
+    validCompanies: validCompanies };
+});
+
+</script>
+<script>
+/* Synthetic HubSpot migration demo data. All people and companies are
+   fictional. Source and destination both hold 14 contacts on purpose:
+   equal counts hide 2 missing records, 2 unexpected records, duplicates,
+   field discrepancies, schema errors and broken associations. Computed
+   audit: 26 exceptions, 10 high severity, readiness 28/100, only 2 of 14
+   destination records pass export acceptance. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.DataBridgeSample = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var sourceCSV = [
+    'contact_id,first_name,last_name,email,phone,company,company_domain,lifecycle_stage,annual_revenue,last_activity_date,owner',
+    'C-001,Maya,Chen,maya.chen@northwind.example,+1 415 555 0101,Northwind Traders,northwind.example,customer,1250000,2026-12-01,A. Rao',
+    'C-002,Liam,Ortiz,liam.ortiz@brightpath.example,+1 312 555 0142,Brightpath Logistics,brightpath.example,lead,480000,2026-11-18,A. Rao',
+    'C-003,Sofia,Rossi,sofia.rossi@casaverde.example,+34 910 555 221,Casa Verde Hotels,casaverde.example,marketingqualifiedlead,920000,2026-12-10,M. Khan',
+    'C-004,Noah,Kim,noah.kim@kimdental.example,+1 206 555 0177,Kim Dental Group,kimdental.example,customer,310000,2026-10-02,M. Khan',
+    'C-005,Ava,Patel,ava.patel@patellegal.example,+44 20 7946 0301,Patel Legal,patellegal.example,subscriber,150000,2026-09-14,A. Rao',
+    'C-006,Ethan,Wright,ethan.wright@wrightroofing.example,+1 214 555 0190,Wright Roofing,wrightroofing.example,opportunity,640000,2026-12-05,J. Lee',
+    'C-007,Ethan,Wright,ethan.wright@wrightroofing.example,+1 214 555 0190,Wright Roofing,wrightroofing.example,opportunity,640000,2026-12-05,J. Lee',
+    'C-008,Ethann,Wright,ethann.wright@wrightroofing.example,+1 214 555 0191,Wright Roofing,wrightroofing.example,lead,640000,2026-11-20,J. Lee',
+    'C-009,Grace,Liu,grace.liu@brightpath,+1 312 555 0119,Brightpath Logistics,brightpath.example,salesqualifiedlead,480000,2026-12-08,A. Rao',
+    'C-010,Omar,Haddad,omar.haddad@ghostventures.example,+971 4 555 0130,Ghost Ventures,ghostventures.example,lead,90000,2026-08-30,M. Khan',
+    'C-011,Nina,Petrova,nina.petrova@northwind.example,+359 2 555 0164,Northwind Traders,northwind.example,customer,unknown,2026-13-32,A. Rao',
+    'C-012,Lucas,Meyer,lucas.meyer@casaverde.example,+49 30 555 0128,Casa Verde Hotels,brightpath.example,opportunity,920000,2026-12-11,M. Khan',
+    'C-013,Henry,Cole,,+1 415 555 0155,Northwind Traders,northwind.example,lead,1250000,2026-11-01,J. Lee',
+    'C-014,Zara,Ahmed,zara.ahmed@patellegal.example,+44 20 7946 0450,Patel Legal,patellegal.example,partner,150000,2026-12-03,A. Rao'
+  ].join('\n') + '\n';
+
+  var destCSV = [
+    'firstname,lastname,email,phone,company,domain,lifecyclestage,annualrevenue,hs_last_activity_date,hubspot_owner_id',
+    'Maya,Chen,maya.chen@northwind.example,+1 415 555 0101,Northwind Traders,northwind.example,customer,1250000,2026-12-01,A. Rao',
+    'Liam,Ortiz,liam.ortiz@brightpath.example,+1 312 555 0142,Brightpath Logistics,brightpath.example,opportunity,480000,2026-11-18,A. Rao',
+    'Sofia,Rossi,sofia.rossi@casaverde.example,+34 910 555 999,Casa Verde Hotels,casaverde.example,marketingqualifiedlead,920000,2026-12-10,M. Khan',
+    'Ethan,Wright,ethan.wright@wrightroofing.example,+1 214 555 0190,Wright Roofing,wrightroofing.example,opportunity,640000,2026-12-05,J. Lee',
+    'Ethann,Wright,ethann.wright@wrightroofing.example,+1 214 555 0191,Wright Roofing,wrightroofing.example,lead,640000,2026-11-20,J. Lee',
+    'Grace,Liu,grace.liu@brightpath,+1 312 555 0119,Brightpath Logistics,brightpath.example,salesqualifiedlead,480000,2026-12-08,A. Rao',
+    'Omar,Haddad,omar.haddad@ghostventures.example,+971 4 555 0130,Ghost Ventures,ghostventures.example,lead,90000,2026-08-30,M. Khan',
+    'Nina,Petrova,nina.petrova@northwind.example,+359 2 555 0164,Northwind Traders,northwind.example,customer,unknown,2026-13-32,A. Rao',
+    'Lucas,Meyer,lucas.meyer@casaverde.example,+49 30 555 0128,Casa Verde Hotels,brightpath.example,opportunity,920000,2026-12-11,M. Khan',
+    'Henry,Cole,henry.cole@northwind.example,+1 415 555 0155,Northwind Traders,northwind.example,lead,1250000,2026-11-01,J. Lee',
+    'Zara,Ahmed,zara.ahmed@patellegal.example,+44 20 7946 0450,Patel Legal,patellegal.example,partner,150000,2026-12-03,A. Rao',
+    'Maya,Chen,maya.chen@northwind.example,+1 415 555 0101,Northwind Traders,northwind.example,customer,1250000,2026-12-01,A. Rao',
+    'Ivan,Petrov,ivan.petrov@oldvendor.example,+7 495 555 0108,Old Vendor Ltd,oldvendor.example,lead,60000,2025-06-15,J. Lee',
+    'Chloe,Dubois,chloe.dubois@casaverde.example,+33 1 55 55 01 42,Casa Verde Hotels,casaverde.example,subscriber,920000,2026-12-09,M. Khan'
+  ].join('\n') + '\n';
+
+  var companies = [
+    { id: '1001', name: 'Northwind Traders', domain: 'northwind.example', industry: 'Wholesale', employees: '51-200' },
+    { id: '1002', name: 'Brightpath Logistics', domain: 'brightpath.example', industry: 'Logistics', employees: '11-50' },
+    { id: '1003', name: 'Casa Verde Hotels', domain: 'casaverde.example', industry: 'Hospitality', employees: '201-500' },
+    { id: '1004', name: 'Wright Roofing', domain: 'wrightroofing.example', industry: 'Construction', employees: '11-50' },
+    { id: '1005', name: 'Patel Legal', domain: 'patellegal.example', industry: 'Legal', employees: '1-10' },
+    { id: '1006', name: 'Kim Dental Group', domain: 'kimdental.example', industry: 'Healthcare', employees: '11-50' }
+  ];
+
+  return { sourceCSV: sourceCSV, destCSV: destCSV, companies: companies,
+    datasetName: 'Legacy CRM to HubSpot contacts, December dry run' };
+});
+
+</script>
+<script>
+/* DataBridge QA demo application v2. All parsing and analysis happens in
+   the browser. Originals are frozen; corrections land on a destination
+   working copy. Workspace state (decisions, audit log, working copy,
+   exclusions) persists in localStorage and restores on refresh. */
+(function () {
+  'use strict';
+  var DB = window.DataBridge, Sample = window.DataBridgeSample;
+  var STORAGE_KEY = 'databridge-qa-workspace-v2';
+  var state = null, filter = 'all';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v === undefined || v === null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function pill(text, cls) { return '<span class="pill ' + cls + '">' + esc(text) + '</span>'; }
+  function emptyRow(cols, text) {
+    return '<tr><td colspan="' + cols + '" class="muted">' + esc(text) + '</td></tr>';
+  }
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, DB.serializeWorkspace(state)); } catch (e) {}
+  }
+  function companiesCSV(companies) {
+    return DB.toCSV(['name', 'domain', 'industry', 'employees'], companies);
+  }
+
+  function ingest(sourceText, destText, companiesText, label, datasetName) {
+    var s = DB.parseCSV(sourceText), d = DB.parseCSV(destText);
+    var c = DB.parseCompaniesCSV(companiesText || '');
+    var errors = s.errors.map(function (e) { return 'Source: ' + e; })
+      .concat(d.errors.map(function (e) { return 'Destination: ' + e; }))
+      .concat(c.errors.map(function (e) { return 'Companies: ' + e; }));
+    state = DB.createWorkspace({ source: s.records, dest: d.records,
+      companies: c.companies, mapping: state ? state.mapping : DB.defaultMapping(),
+      sourceHeaders: s.headers, destHeaders: d.headers, parseErrors: errors,
+      datasetName: datasetName });
+    DB.recalculate(state);
+    persist(); renderAll();
+    $('ingest-status').textContent = label + ': ' + s.records.length + ' source, ' +
+      d.records.length + ' destination, ' + c.companies.length + ' companies.' +
+      (errors.length ? ' ' + errors.length + ' malformed-input problem(s) flagged as blocking.' : '');
+  }
+
+  function loadSample() {
+    $('source-input').value = Sample.sourceCSV;
+    $('dest-input').value = Sample.destCSV;
+    $('companies-input').value = companiesCSV(Sample.companies);
+    state = null;
+    ingest(Sample.sourceCSV, Sample.destCSV, companiesCSV(Sample.companies),
+      'Sample migration loaded', Sample.datasetName);
+  }
+
+  function renderMapping() {
+    var headers = state.sourceHeaders || [];
+    var issues = {};
+    state.analysis.mappingIssues.forEach(function (i) { issues[i.field] = i.problem; });
+    $('mapping-table').querySelector('tbody').innerHTML = DB.FIELD_DEFS.map(function (f) {
+      var options = ['<option value="">(not mapped)</option>'].concat(headers.map(function (h) {
+        return '<option value="' + esc(h) + '"' +
+          (state.mapping[f.dest] === h ? ' selected' : '') + '>' + esc(h) + '</option>';
+      })).join('');
+      return '<tr' + (issues[f.dest] ? ' class="row-bad"' : '') + '><td><strong>' + esc(f.label) +
+        '</strong><br><span class="mono muted">' + esc(f.dest) + '</span>' +
+        (issues[f.dest] ? '<br>' + pill('blocking', 'high') + ' <span class="muted">' + esc(issues[f.dest]) + '</span>' : '') +
+        '</td><td>' + esc(f.type) + '</td><td>' +
+        (f.required ? pill('required', 'high') : '<span class="muted">optional</span>') +
+        '</td><td><select data-map="' + esc(f.dest) + '" aria-label="Source column for ' +
+        esc(f.label) + '">' + options + '</select></td></tr>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-map]'), function (sel) {
+      sel.addEventListener('change', function () {
+        state.mapping[sel.getAttribute('data-map')] = sel.value;
+        $('mapping-status').textContent = 'Mapping changed. Run the audit to apply it.';
+      });
+    });
+    $('companies-table').querySelector('tbody').innerHTML = state.companies.length ?
+      state.companies.map(function (c) {
+        return '<tr><td>' + esc(c.name) + '</td><td class="mono">' + esc(c.domain) +
+          '</td><td>' + esc(c.industry) + '</td><td>' + esc(c.employees) + '</td></tr>';
+      }).join('') : emptyRow(4, 'No companies loaded. Association checks will flag every contact.');
+  }
+
+  function renderOverview() {
+    var a = state.analysis, r = a.readiness;
+    var genuineMissing = a.recon.missing.filter(function (m) { return !m.duplicateEmail; }).length;
+    var genuineUnexpected = a.recon.unexpected.filter(function (u) { return !u.duplicateEmail; }).length;
+    $('dataset-line').textContent = state.datasetName + '. Source ' + a.sourceCount +
+      ' contacts, destination ' + a.destCount + ' contacts, ' + a.companyCount + ' companies.';
+    var alert = $('equal-count-alert');
+    if (r.blocking) {
+      alert.className = 'alert bad';
+      alert.innerHTML = '<strong>Blocking problems: this dataset cannot be migration-ready.</strong>' +
+        'Empty datasets and broken required mappings must be fixed and the audit rerun. They cannot be approved away. ' +
+        'CSV downloads are partial diagnostic files only, not migration imports.';
+    } else if (r.zeroEligible) {
+      alert.className = 'alert bad';
+      alert.innerHTML = '<strong>Not ready: zero eligible records remain.</strong>' +
+        'Every record is excluded or held back, so there is nothing validated to migrate. ' +
+        'CSV downloads are partial diagnostic files only, not migration imports.';
+    } else if (a.sourceCount === a.destCount && r.open) {
+      alert.className = 'alert bad';
+      alert.innerHTML = '<strong>Counts match (' + a.sourceCount + ' = ' + a.destCount +
+        '), and the migration is still not clean.</strong>' +
+        genuineMissing + ' source records never arrived, ' + genuineUnexpected +
+        ' destination records came from nowhere, and duplicate rows pad both sides to the same total.';
+    } else if (r.ready) {
+      alert.className = 'alert ok';
+      alert.innerHTML = '<strong>Ready to migrate.</strong> Every exception is resolved and exports contain only acceptance-passing records.';
+    } else {
+      alert.className = 'alert warn';
+      alert.innerHTML = '<strong>Reconciliation complete, not ready yet.</strong> ' +
+        r.open + ' open exceptions (' + r.high + ' high severity) must be worked before go-live.';
+    }
+    var dupCount = a.duplicates.source.exact.length + a.duplicates.source.fuzzy.length +
+      a.duplicates.destination.exact.length + a.duplicates.destination.fuzzy.length;
+    var exp = DB.exportableRecords(state);
+    var kpis = [
+      [a.recon.pairs.length, 'matched pairs', 'ok'],
+      [genuineMissing, 'missing in destination', genuineMissing ? 'bad' : 'ok'],
+      [genuineUnexpected, 'unexpected in destination', genuineUnexpected ? 'warn' : 'ok'],
+      [a.recon.ambiguous.length, 'ambiguous matches', a.recon.ambiguous.length ? 'bad' : 'ok'],
+      [a.recon.discrepancies.length, 'field discrepancies', a.recon.discrepancies.length ? 'warn' : 'ok'],
+      [dupCount, 'duplicate groups', dupCount ? 'warn' : 'ok'],
+      [a.schema.length, 'schema problems', a.schema.length ? 'bad' : 'ok'],
+      [a.associations.length, 'association problems', a.associations.length ? 'bad' : 'ok'],
+      [exp.accepted.length, 'records passing export acceptance', exp.accepted.length ? 'ok' : 'bad'],
+      [r.open, 'open exceptions', r.open ? 'bad' : 'ok']
+    ];
+    $('kpis').innerHTML = kpis.map(function (k) {
+      return '<div class="card kpi ' + k[2] + '"><div class="value">' + k[0] +
+        '</div><div class="label">' + esc(k[1]) + '</div></div>';
+    }).join('');
+    $('readiness-bar').style.width = r.score + '%';
+    $('readiness-bar').style.background = r.ready ? 'var(--ok)' : r.score >= 70 ? 'var(--warn)' : 'var(--bad)';
+    $('readiness-line').innerHTML = '<strong>' + r.score + '/100.</strong> ' + esc(r.verdict) +
+      '. ' + r.open + ' open exceptions, ' + r.high + ' high severity, ' + r.blocking +
+      ' blocking, ' + exp.accepted.length + ' eligible records.';
+    $('before-after').innerHTML =
+      '<tr><td>Readiness</td><td>' + state.baseline.score + '/100</td><td>' + r.score + '/100</td></tr>' +
+      '<tr><td>Exceptions</td><td>' + state.baseline.exceptions + '</td><td>' + state.exceptions.length +
+      ' (' + r.open + ' open)</td></tr>' +
+      '<tr><td>Matched pairs</td><td>' + state.baseline.pairs + '</td><td>' + a.recon.pairs.length + '</td></tr>' +
+      '<tr><td>Missing / unexpected</td><td>' + state.baseline.missing + ' / ' + state.baseline.unexpected +
+      '</td><td>' + a.recon.missing.length + ' / ' + a.recon.unexpected.length + '</td></tr>' +
+      '<tr><td>Field discrepancies</td><td>' + state.baseline.discrepancies + '</td><td>' +
+      a.recon.discrepancies.length + '</td></tr>';
+    $('source-fingerprint').textContent = DB.fingerprint(state.source);
+    $('dest-fingerprint').textContent = DB.fingerprint(state.destOriginal);
+  }
+
+  function renderRecon() {
+    var a = state.analysis;
+    $('missing-table').querySelector('tbody').innerHTML = a.recon.missing.length ?
+      a.recon.missing.map(function (m) {
+        return '<tr><td>' + m.sourceRow + '</td><td>' + esc(m.name) + '</td><td class="mono">' +
+          esc(m.email || '(empty)') + '</td><td>' + esc(m.company) + '</td><td>' +
+          (m.duplicateEmail ? pill('duplicate source row', 'medium') : pill('never arrived', 'high')) +
+          '</td></tr>';
+      }).join('') : emptyRow(5, 'No missing records.');
+    $('unexpected-table').querySelector('tbody').innerHTML = a.recon.unexpected.length ?
+      a.recon.unexpected.map(function (u) {
+        return '<tr><td>' + u.destRow + '</td><td>' + esc(u.name) + '</td><td class="mono">' +
+          esc(u.email || '(empty)') + '</td><td>' + esc(u.company) + '</td><td>' +
+          (u.duplicateEmail ? pill('duplicate import', 'medium') : pill('no source record', 'medium')) +
+          '</td></tr>';
+      }).join('') : emptyRow(5, 'No unexpected records.');
+    $('ambiguous-table').querySelector('tbody').innerHTML = a.recon.ambiguous.length ?
+      a.recon.ambiguous.map(function (x) {
+        return '<tr><td>' + x.sourceRow + '</td><td>' + esc(x.name) + '</td><td>' +
+          x.destRows.join(', ') + '</td><td>' + esc(x.via) + '</td><td>' +
+          pill('human verification required', 'high') + '</td></tr>';
+      }).join('') : emptyRow(5, 'No ambiguous identity matches.');
+    $('discrepancy-table').querySelector('tbody').innerHTML = a.recon.discrepancies.length ?
+      a.recon.discrepancies.map(function (d) {
+        return '<tr><td>' + esc(d.label) + '</td><td>' + esc(d.sourceValue || '(empty)') +
+          '</td><td>' + esc(d.destValue || '(empty)') + '</td><td>source ' + d.sourceRow +
+          ' to destination ' + d.destRow + '</td><td>' + pill(d.severity, d.severity) + '</td></tr>';
+      }).join('') : emptyRow(5, 'No field discrepancies on matched records.');
+    var byVia = {};
+    a.recon.pairs.forEach(function (p) { byVia[p.via] = (byVia[p.via] || 0) + 1; });
+    $('pairs-line').textContent = a.recon.pairs.length + ' pairs matched: ' +
+      Object.keys(byVia).map(function (k) { return byVia[k] + ' by ' + k; }).join(', ') + '.';
+    var sel = $('pair-select'), current = sel.value;
+    sel.innerHTML = a.recon.pairs.map(function (p, i) {
+      var r = state.destWorking[p.destRow - 1] || {};
+      return '<option value="' + i + '">Source ' + p.sourceRow + ' to destination ' + p.destRow +
+        ' (' + esc(((r.firstname || '') + ' ' + (r.lastname || '')).trim() || r.email || '') +
+        ', via ' + esc(p.via) + ')</option>';
+    }).join('') || '<option value="">No matched pairs</option>';
+    if (current && sel.querySelector('option[value="' + current + '"]')) sel.value = current;
+    renderPairDiff();
+  }
+
+  function renderPairDiff() {
+    var idx = Number($('pair-select').value), pair = state.analysis.recon.pairs[idx];
+    if (!pair) {
+      $('pair-diff-table').querySelector('tbody').innerHTML = emptyRow(4, 'No matched pair to inspect.');
+      return;
+    }
+    var s = state.source[pair.sourceRow - 1], d = state.destWorking[pair.destRow - 1];
+    $('pair-diff-table').querySelector('tbody').innerHTML = DB.FIELD_DEFS.map(function (f) {
+      var sv = state.mapping[f.dest] ? (s[state.mapping[f.dest]] || '') : '(not mapped)';
+      var dv = d[f.dest] || '';
+      var same = state.mapping[f.dest] && DB.norm(sv) === DB.norm(dv);
+      return '<tr' + (same ? '' : ' class="row-bad"') + '><td>' + esc(f.label) + '</td><td>' +
+        esc(sv || '(empty)') + '</td><td>' + esc(dv || '(empty)') + '</td><td>' +
+        (same ? pill('match', 'ok') : pill('differs', 'medium')) + '</td></tr>';
+    }).join('');
+  }
+
+  function renderQuality() {
+    var a = state.analysis, rows = [];
+    ['source', 'destination'].forEach(function (side) {
+      a.duplicates[side].exact.forEach(function (d) {
+        rows.push('<tr><td>' + side + '</td><td>' + pill('exact', 'high') + '</td><td>' +
+          d.rows.join(' and ') + '</td><td class="mono">' + esc(d.email || d.stableId) + '</td><td>100%</td></tr>');
+      });
+      a.duplicates[side].fuzzy.forEach(function (d) {
+        rows.push('<tr><td>' + side + '</td><td>' + pill('possible', 'medium') + '</td><td>' +
+          d.rows.join(' and ') + '</td><td>' + esc(d.names.join(' / ')) + ' at ' + esc(d.company) +
+          '</td><td>' + d.confidence + '%</td></tr>');
+      });
+    });
+    $('dup-table').querySelector('tbody').innerHTML = rows.length ? rows.join('') : emptyRow(5, 'No duplicates found.');
+    $('schema-table').querySelector('tbody').innerHTML = a.schema.length ? a.schema.map(function (s) {
+      return '<tr><td>' + s.side + '</td><td>' + s.row + '</td><td>' + esc(s.label) +
+        '</td><td class="mono">' + esc(s.value || '(empty)') + '</td><td>' + esc(s.problem) +
+        '</td><td>' + pill(s.severity, s.severity) + '</td></tr>';
+    }).join('') : emptyRow(6, 'All values pass schema validation.');
+    $('assoc-table').querySelector('tbody').innerHTML = a.associations.length ? a.associations.map(function (x) {
+      return '<tr><td>' + (x.destRow || ('company ' + x.companyRow)) + '</td><td>' + esc(x.name) +
+        '</td><td>' + esc(x.company) + '</td><td class="mono">' + esc(x.domain) + '</td><td>' +
+        esc(x.problem) + '</td><td>' + pill(x.severity, x.severity) + '</td></tr>';
+    }).join('') : emptyRow(6, 'Every contact associates to a destination company.');
+  }
+
+  function renderExceptions() {
+    var r = state.analysis.readiness;
+    $('exception-summary').textContent = state.exceptions.length + ' exceptions, ' + r.open +
+      ' open (' + r.high + ' high severity, ' + r.blocking + ' blocking). Readiness ' + r.score + '/100. ' +
+      'Decisions persist across refresh.';
+    var list = state.exceptions.filter(function (e) {
+      if (filter === 'open') return e.status === 'open';
+      if (filter === 'high') return e.severity === 'high' && e.status === 'open';
+      if (filter === 'resolved') return e.status !== 'open';
+      return true;
+    });
+    $('exception-list').innerHTML = list.length ? list.map(function (e) {
+      var actions;
+      if (e.status === 'open') {
+        actions = '<div class="row">' +
+          (e.blocking ? '<span class="muted">Fix the dataset or mapping, then rerun. This cannot be approved away.</span>'
+            : '<button class="btn-small" data-act="approved" data-key="' + esc(e.key) + '">Approve as-is</button>') +
+          (e.fix && e.fix.type === 'set-field'
+            ? '<button class="btn-small btn-primary" data-act="fixed" data-key="' + esc(e.key) + '">Fix destination to "' + esc(e.fix.value) + '"</button>' : '') +
+          (e.fix && e.fix.type === 'add-record'
+            ? '<button class="btn-small btn-primary" data-act="fixed" data-key="' + esc(e.key) + '">Add missing record to destination copy</button>' : '') +
+          (e.excludeTarget
+            ? '<button class="btn-small" data-act="excluded" data-key="' + esc(e.key) + '">Exclude ' +
+              e.excludeTarget.side + ' row ' + e.excludeTarget.row + ' from migration</button>' : '') +
+          '</div>' +
+          (e.correctable
+            ? '<div class="row"><label class="muted">Or correct destination ' +
+              esc(DB.fieldDef(e.correctable.field).label) + ' to ' +
+              '<input type="text" data-correct-input="' + esc(e.key) + '" placeholder="validated before saving"></label>' +
+              '<button class="btn-small" data-act="correct" data-key="' + esc(e.key) + '">Save correction</button></div>' : '');
+      } else {
+        actions = '<p>' + pill(e.status, 'ok') +
+          ' <button class="btn-small" data-act="reopen" data-key="' + esc(e.key) +
+          '">Reopen and undo decision</button></p>';
+      }
+      return '<div class="exception' + (e.status === 'open' ? '' : ' resolved') + '">' +
+        '<div class="head"><span class="mono muted">' + e.id + '</span>' + pill(e.kind, 'open') +
+        pill(e.severity, e.severity) + (e.blocking ? pill('blocking', 'high') : '') +
+        '<span class="title">' + esc(e.title) + '</span></div>' +
+        '<p>' + esc(e.detail) + '</p>' + actions + '</div>';
+    }).join('') : '<p class="muted">Nothing in this filter.</p>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act]'), function (btn) {
+      btn.addEventListener('click', function () {
+        resolveUI(btn.getAttribute('data-key'), btn.getAttribute('data-act'));
+      });
+    });
+  }
+
+  function resolveUI(key, action) {
+    var result;
+    if (action === 'correct') {
+      var e = state.exceptions.filter(function (x) { return x.key === key; })[0];
+      var input = document.querySelector('[data-correct-input="' + key + '"]');
+      result = DB.resolveException(state, key, 'fixed',
+        { field: e.correctable.field, destRow: e.correctable.destRow, value: input ? input.value : '' });
+    } else {
+      result = DB.resolveException(state, key, action);
+    }
+    $('exception-error').textContent = result.ok ? '' : result.error;
+    if (result.ok) { persist(); renderAll(); }
+  }
+
+  function renderExports() {
+    var exp = DB.exportableRecords(state);
+    var status = DB.exportStatus(state);
+    $('export-kind-heading').textContent = status.validatedImportAllowed
+      ? 'Validated migration imports' : 'Partial diagnostic exports (not migration-ready)';
+    $('export-kind-note').textContent = status.validatedImportAllowed
+      ? 'Ready to migrate: these are validated HubSpot import files containing only acceptance-passing records.'
+      : 'Not migration-ready (' + status.reasons.join('; ') + '). These downloads are partial ' +
+        'diagnostic files for review only: the filename and an export_status column mark them ' +
+        'DIAGNOSTIC_ONLY_NOT_MIGRATION_READY. Validated import files unlock only when readiness ' +
+        'is Ready to migrate with at least one eligible record.';
+    $('dl-contacts').textContent = status.validatedImportAllowed ? 'Validated contacts import' : 'Partial diagnostic contacts';
+    $('dl-companies').textContent = status.validatedImportAllowed ? 'Validated companies import' : 'Partial diagnostic companies';
+    $('dl-associations').textContent = status.validatedImportAllowed ? 'Validated associations import' : 'Partial diagnostic associations';
+    $('dl-cleaned').textContent = status.validatedImportAllowed ? 'Validated cleaned destination CSV' : 'Partial diagnostic cleaned CSV';
+    $('export-summary').textContent = exp.accepted.length + ' of ' + state.destWorking.length +
+      ' destination records meet the acceptance criteria. ' +
+      exp.blocked.length + ' are held back with reasons below. Excluded records never export. ' +
+      (status.validatedImportAllowed ? 'Validated migration import is allowed.'
+        : 'Validated migration import is blocked; only partial diagnostic export is available.');
+    $('export-preview-table').querySelector('tbody').innerHTML = exp.blocked.length ?
+      exp.blocked.map(function (b) {
+        return '<tr><td>' + b.row + '</td><td class="mono">' + esc(b.email || '(empty)') +
+          '</td><td>' + esc(b.reasons.join('; ')) + '</td></tr>';
+      }).join('') : emptyRow(3, 'Every destination record passes acceptance.');
+    $('audit-log').innerHTML = state.auditLog.length ? state.auditLog.map(function (l) {
+      return '<li><span class="mono muted">' + esc(l.at) + '</span> ' + esc(l.action) + '</li>';
+    }).join('') : '<li class="muted">No operator decisions yet.</li>';
+  }
+
+  function renderAll() {
+    renderMapping(); renderOverview(); renderRecon(); renderQuality();
+    renderExceptions(); renderExports();
+  }
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/csv' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+  }
+
+  function showTab(name) {
+    Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('section.panel'), function (p) {
+      p.classList.toggle('active', p.id === 'panel-' + name);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-goto')); });
+  });
+
+  $('load-sample').addEventListener('click', loadSample);
+  $('reset-demo').addEventListener('click', function () {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    loadSample(); showTab('overview');
+  });
+  $('run-audit').addEventListener('click', function () {
+    ingest($('source-input').value, $('dest-input').value, $('companies-input').value,
+      'Custom audit run', 'Custom CSV audit');
+    $('mapping-status').textContent = '';
+    showTab('overview');
+  });
+  [['source-file', 'source-input'], ['dest-file', 'dest-input'],
+   ['companies-file', 'companies-input']].forEach(function (pair) {
+    $(pair[0]).addEventListener('change', function () {
+      var file = $(pair[0]).files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () { $(pair[1]).value = String(reader.result || ''); };
+      reader.readAsText(file);
+    });
+  });
+  $('pair-select').addEventListener('change', renderPairDiff);
+  Array.prototype.forEach.call(document.querySelectorAll('#exception-filters button'), function (b) {
+    b.addEventListener('click', function () {
+      filter = b.getAttribute('data-filter');
+      Array.prototype.forEach.call(document.querySelectorAll('#exception-filters button'), function (x) {
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      renderExceptions();
+    });
+  });
+
+  $('dl-audit-report').addEventListener('click', function () {
+    download('databridge-audit-report.md',
+      DB.auditReport(state, { generatedAt: new Date().toISOString() }), 'text/markdown');
+  });
+  $('dl-audit-csv').addEventListener('click', function () {
+    download('databridge-exceptions.csv', DB.auditCSV(state.analysis, state.exceptions));
+  });
+  $('dl-contacts').addEventListener('click', function () {
+    download(DB.exportStatus(state).filenames.contacts, DB.hubspotContactsCSV(state));
+  });
+  $('dl-companies').addEventListener('click', function () {
+    download(DB.exportStatus(state).filenames.companies, DB.hubspotCompaniesCSV(state));
+  });
+  $('dl-associations').addEventListener('click', function () {
+    download(DB.exportStatus(state).filenames.associations, DB.hubspotAssociationsCSV(state));
+  });
+  $('dl-cleaned').addEventListener('click', function () {
+    download(DB.exportStatus(state).filenames.cleaned, DB.cleanedDestinationCSV(state));
+  });
+
+  /* Restore persisted workspace, or preload the demonstration. */
+  var restored = false;
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      state = DB.deserializeWorkspace(saved);
+      $('source-input').value = Sample.sourceCSV;
+      $('dest-input').value = Sample.destCSV;
+      $('companies-input').value = companiesCSV(state.companies);
+      renderAll();
+      $('ingest-status').textContent = 'Restored your saved workspace, decisions included. Reset demo clears it.';
+      restored = true;
+    }
+  } catch (e) { restored = false; }
+  if (!restored) loadSample();
+})();
+
+</script>
+</body>
+</html>
